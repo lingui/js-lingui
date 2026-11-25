@@ -118,11 +118,13 @@ notifyUser("Sam")`,
     code: `import { ph } from "@lingui/core/macro"
 import { useLingui } from "@lingui/react/macro"
 
-function UserGreeting({ user }) {
+function UserGreeting({ user, project }) {
   const { t } = useLingui()
 
   return (
-    <p>{t\`Hello, \${ph({ name: user.name })}! Welcome to \${ph({ name: "Lingui" })}.\`}</p>
+    <p>
+      {t\`Hello, \${ph({ userName: user.name })}! Welcome to \${ph({ projectName: project.name })}.\`}
+    </p>
   )
 }`,
   },
