@@ -18,7 +18,20 @@ jobs:
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
+      # size-limit-action detects the manager before checking out the base branch.
+      - name: Select the package manager for each checkout
+        run: |
+          cat > "$RUNNER_TEMP/size-package-manager" <<'SH'
+          #!/bin/sh
+          if [ -f yarn.lock ]; then
+            exec yarn "$@"
+          fi
+          exec pnpm "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/size-package-manager"
+
       - uses: andresz1/size-limit-action@94bc357df29c36c8f8d50ea497c3e225c3c95d1d # v1.8.0
         with:
+          package_manager: ${{ runner.temp }}/size-package-manager
           build_script: release:build
           github_token: ${{ secrets.GITHUB_TOKEN }}
