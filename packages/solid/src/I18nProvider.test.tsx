@@ -1,7 +1,7 @@
 import { I18n, setupI18n } from "@lingui/core"
 import { render } from "@solidjs/testing-library"
-import type { JSX } from "solid-js"
-import { createMemo } from "solid-js"
+import type { JSX } from "@solidjs/web"
+import { createMemo, flush } from "solid-js"
 import { I18nProvider, useLingui } from "./I18nProvider"
 
 describe("I18nProvider", () => {
@@ -44,16 +44,18 @@ describe("I18nProvider", () => {
       ))
 
       i18n.activate("cs")
+      flush()
 
       expect(getByTestId("static").textContent).toEqual("en")
       expect(getByTestId("dynamic").textContent).toEqual("cs")
 
       i18n.activate("en")
+      flush()
 
       expect(getByTestId("static").textContent).toEqual("en")
       expect(getByTestId("dynamic").textContent).toEqual("en")
       expect(staticRenderCount).toEqual(1)
-      expect(dynamicRenderCount).toEqual(3) // initial, cs, en
+      expect(dynamicRenderCount).toEqual(4) // initial, subscription reconciliation, cs, en
     },
   )
 
@@ -119,10 +121,12 @@ describe("I18nProvider", () => {
     expect(container.textContent).toEqual("")
 
     i18n.load("cs", {})
+    flush()
     // Catalog is loaded, but locale still isn't activated.
     expect(container.textContent).toEqual("")
 
     i18n.activate("cs")
+    flush()
     // After loading and activating locale, components are rendered for the first time
     expect(container.textContent).toEqual("1_cs2_cs")
   })
@@ -219,6 +223,7 @@ describe("I18nProvider", () => {
     expect(getByText("Hello World")).toBeTruthy()
 
     i18n.activate("cs")
+    flush()
 
     expect(getByText("Ahoj světe")).toBeTruthy()
   })
@@ -249,6 +254,7 @@ describe("I18nProvider", () => {
     expect(getByTestId("locale").textContent).toBe("en")
 
     i18n.activate("cs")
+    flush()
 
     expect(getByTestId("locale").textContent).toBe("cs")
   })
@@ -281,6 +287,7 @@ describe("I18nProvider", () => {
     expect(getByTestId("msg").textContent).toBe("[F] Welcome")
 
     i18n.setVariables({ gender: "male" })
+    flush()
 
     expect(getByTestId("msg").textContent).toBe("[M] Welcome")
   })
@@ -313,6 +320,7 @@ describe("I18nProvider", () => {
     expect(getByTestId("msg").textContent).toBe("Hello female from LinguiApp")
 
     i18n.setVariable("gender", "male")
+    flush()
 
     expect(getByTestId("msg").textContent).toBe("Hello male from LinguiApp")
   })

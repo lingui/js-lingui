@@ -61,8 +61,9 @@
     "macro/index.mjs"
   ],
   "peerDependencies": {
+    "@solidjs/web": "^2.0.0",
     "babel-plugin-macros": "2 || 3",
-    "solid-js": "^1.8.0 || ^1.9.0"
+    "solid-js": "^2.0.0"
   },
   "peerDependenciesMeta": {
     "babel-plugin-macros": {
@@ -77,16 +78,16 @@
   "devDependencies": {
     "@babel/core": "7.29.7",
     "@lingui/test-utils": "workspace:*",
-    "@rollup/plugin-babel": "7.1.0",
-    "@solidjs/testing-library": "^0.8.10",
-    "babel-preset-solid": "1.9.16",
+    "@solidjs/compiler": "2.0.3",
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@solidjs/web": "2.0.4",
     "eslint": "^9.39.3",
     "happy-dom": "^20.0.10",
-    "solid-js": "^1.9.5",
+    "solid-js": "2.0.4",
     "typescript": "catalog:",
     "unbuild": "3.6.1",
     "vite": "8.3.5",
-    "vite-plugin-solid": "^2.11.12",
     "vitest": "catalog:"
   }
 }

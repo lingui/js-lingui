@@ -4,7 +4,7 @@ import {
   createMemo,
   type Accessor,
   type Component,
-  type JSXElement,
+  type Element as JSXElement,
   type ParentComponent,
 } from "solid-js"
 import type { I18n, MessageOptions } from "@lingui/core"
@@ -81,25 +81,25 @@ export function TransNoContext(
     },
   }
 
-  createEffect(() => {
-    const render = props.render
-    const component = props.component
-
-    // Validation of `render` and `component` props
-    if (render && component) {
-      console.error(
-        "You can't use both `component` and `render` prop at the same time. `component` is ignored.",
-      )
-    } else if (render && typeof render !== "function") {
-      console.error(
-        `Invalid value supplied to prop \`render\`. It must be a function, provided ${render}`,
-      )
-    } else if (component && typeof component !== "function") {
-      console.error(
-        `Invalid value supplied to prop \`component\`. It must be a Solid component, provided ${component}`,
-      )
-    }
-  })
+  createEffect(
+    () => [props.render, props.component] as const,
+    ([render, component]) => {
+      // Validation of `render` and `component` props
+      if (render && component) {
+        console.error(
+          "You can't use both `component` and `render` prop at the same time. `component` is ignored.",
+        )
+      } else if (render && typeof render !== "function") {
+        console.error(
+          `Invalid value supplied to prop \`render\`. It must be a function, provided ${render}`,
+        )
+      } else if (component && typeof component !== "function") {
+        console.error(
+          `Invalid value supplied to prop \`component\`. It must be a Solid component, provided ${component}`,
+        )
+      }
+    },
+  )
 
   const renderPropOutput = createMemo(() => {
     if (typeof props.render === "function") {

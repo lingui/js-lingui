@@ -22,6 +22,12 @@ npm install @lingui/core @lingui/solid
 
 See the [SolidJS tutorial][tutorial] and the [Solid reference][reference].
 
+## Solid compatibility
+
+This version of `@lingui/solid` requires Solid 2 and `@solidjs/web` 2. Applications using Solid 1 should remain on the previous major version of Lingui.
+
+Use `@lingui/solid`, `@lingui/solid/macro` and `@lingui/solid/config`. For Solid 2, set TypeScript `jsx` to `preserve` and `jsxImportSource` to `@solidjs/web`, and use `@solidjs/vite-plugin` when building with Vite.
+
 ## License
 
 This package is licensed under the [MIT][license] license.

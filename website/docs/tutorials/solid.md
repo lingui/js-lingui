@@ -16,14 +16,15 @@ It includes an example for _Solid with Vite_.
 ## Installing Lingui
 
 1. Follow the [Installation and Setup](/installation) page for initial setup.
-2. Install the [`@lingui/core`](/ref/core) and [`@lingui/solid`](/ref/solid) packages.
+2. Install the [`@lingui/core`](/ref/core) and [`@lingui/solid`](/ref/solid) packages. This version requires `solid-js` and `@solidjs/web` 2.x. For Solid 1, use the previous major version of Lingui.
+3. Set TypeScript `jsx` to `preserve` and `jsxImportSource` to `@solidjs/web`.
 
 ## Example Component
 
 We're going to translate the following one-page mailbox application:
 
 ```jsx title="src/index.js"
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import Inbox from "./Inbox";
 
 const App = () => <Inbox />;
@@ -112,7 +113,7 @@ Setup Lingui in `vite.config.ts`:
 
 ```ts title="vite.config.ts"
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 import { lingui } from "@lingui/vite-plugin";
 
 export default defineConfig({
@@ -149,7 +150,7 @@ Let's add all required imports and wrap our app inside [`I18nProvider`](/ref/sol
 ```jsx title="src/index.js"
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/solid";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import { messages } from "./locales/en/messages";
 import Inbox from "./Inbox";
 
@@ -314,7 +315,7 @@ Let's load this file into our app and set active language to `cs`:
 ```jsx title="src/index.js" {4-5,7-12}
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/solid";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import { messages as enMessages } from "./locales/en/messages";
 import { messages as csMessages } from "./locales/cs/messages";
 import Inbox from "./Inbox";

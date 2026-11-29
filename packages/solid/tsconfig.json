@@ -2,7 +2,7 @@
   "compilerOptions": {
     "strict": true,
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "target": "es2023",
     "noUncheckedIndexedAccess": true,
     "isolatedModules": true,
@@ -10,6 +10,12 @@
     "skipLibCheck": true,
     "module": "esnext",
     "moduleResolution": "bundler",
-    "types": ["vitest/globals"]
-  }
+    "types": [
+      "vitest/globals",
+      "node"
+    ]
+  },
+  "exclude": [
+    "dist"
+  ]
 }

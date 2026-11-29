@@ -1,12 +1,12 @@
 import { useLinguiInternal } from "./I18nProvider"
 import { TransNoContext, type TransProps } from "./TransNoContext"
-import type { JSXElement } from "solid-js"
+import type { Element as JSXElement } from "solid-js"
 
 export function Trans(props: TransProps): JSXElement {
-  let errMessage = undefined
+  let errMessage: (() => string) | undefined
 
   if (process.env.NODE_ENV !== "production") {
-    errMessage =
+    errMessage = () =>
       `Trans component was rendered without I18nProvider. ` +
       `Attempted to render message: ${props.message} id: ${props.id}. ` +
       `Make sure this component is rendered inside a I18nProvider.` +
