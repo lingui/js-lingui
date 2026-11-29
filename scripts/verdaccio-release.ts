@@ -1,62 +1,75 @@
-import { exec as _exec, type ExecOptions } from "child_process"
-import ora from "ora"
-import { styleText } from "node:util"
+import { execFileSync } from "node:child_process"
+import {
+  cpSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
+import { basename, join } from "node:path"
 
+const registry = "http://127.0.0.1:4873/"
 async function main() {
-  const spinner = ora()
+  const stage = mkdtempSync(join(tmpdir(), "lingui-verdaccio-"))
 
-  // Throw away build stats
-  spinner.start("Logging in Verdaccio")
-  await exec(
-    `npx npm-cli-login -u test -p test -e test@test.com -r http://0.0.0.0:4873`,
-  )
-  spinner.succeed()
-
-  spinner.start("Building packages")
-  await exec("yarn release:build")
-  spinner.succeed()
-
-  spinner.start("Versioning and Publishing packages to local registry")
-  const { stdout: actualBranch } = await exec("git rev-parse --abbrev-ref HEAD")
-
-  await exec(
-    `npx lerna publish patch --force-publish --no-git-tag-version --no-private --no-push --yes --allow-branch ${actualBranch} --registry="http://0.0.0.0:4873"`,
-  )
-  spinner.succeed()
-
-  console.log()
-  console.log(
-    `Done! Run ${styleText(
-      "yellow",
-      "npm install --registry http://0.0.0.0:4873 @lingui/[package]",
-    )} in target project to install development version of package.`,
-  )
-}
-
-function exec(
-  cmd,
-  options: ExecOptions = {},
-): Promise<{ stdout: string; stderr: string }> {
-  const _options = {
-    env: {
-      ...process.env,
-    },
-    ...options,
-  }
-  return new Promise((resolve, reject) => {
-    _exec(cmd, _options, (error, stdout, stderr) => {
-      stdout = stdout.trim()
-      stderr = stderr.trim()
-
-      if (error === null) {
-        resolve({ stdout, stderr })
-      } else {
-        reject({ error, stdout, stderr })
-        console.error(stdout, stderr)
-        process.exit(1)
-      }
+  try {
+    execFileSync("pnpm", ["release:build"], { stdio: "inherit" })
+    const user = "lingui-test-" + crypto.randomUUID()
+    const response = await fetch(registry + "-/user/org.couchdb.user:" + user, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: user, password: user }),
     })
-  })
+    if (!response.ok)
+      throw new Error("Verdaccio login failed: " + response.status)
+    const { token } = (await response.json()) as { token: string }
+    const authFile = join(stage, ".npmrc")
+    writeFileSync(authFile, "//127.0.0.1:4873/:_authToken=" + token + "\n", {
+      mode: 0o600,
+    })
+    for (const file of [
+      "package.json",
+      "pnpm-workspace.yaml",
+      "LICENSE",
+      "packages",
+    ]) {
+      cpSync(file, join(stage, file), {
+        recursive: true,
+        filter: (path) => basename(path) !== "node_modules",
+      })
+    }
+    const suffix = "-local." + Date.now()
+    for (const dir of readdirSync(join(stage, "packages"))) {
+      const file = join(stage, "packages", dir, "package.json")
+      const manifest: { version: string; private?: boolean } = JSON.parse(
+        readFileSync(file, "utf8"),
+      )
+      if (manifest.private) continue
+      manifest.version = manifest.version.split("-")[0] + suffix
+      writeFileSync(file, JSON.stringify(manifest, null, 2) + "\n")
+    }
+    execFileSync(
+      "pnpm",
+      [
+        "publish",
+        "-r",
+        "--no-git-checks",
+        "--access",
+        "public",
+        "--registry",
+        registry,
+        "--tag",
+        "local",
+        "--userconfig",
+        authFile,
+      ],
+      { cwd: stage, stdio: "inherit" },
+    )
+  } finally {
+    rmSync(stage, { recursive: true, force: true })
+  }
 }
 
 void main()

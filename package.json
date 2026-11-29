@@ -12,23 +12,22 @@
     "test": "vitest --run",
     "test:ci": "vitest --run",
     "test:ci:coverage": "vitest --run --coverage",
-    "test:e2e": "yarn workspaces foreach -p --all run test:e2e",
+    "test:e2e": "pnpm -r --parallel run test:e2e",
     "test:types": "tstyche",
-    "test:all": "yarn test && yarn test:e2e && yarn test:types",
-    "lint:types": "yarn workspaces foreach -v --all run check-types",
+    "test:all": "pnpm test && pnpm test:e2e && pnpm test:types",
+    "lint:types": "pnpm -r run check-types",
     "lint:eslint": "eslint ./packages --flag v10_config_lookup_from_file",
-    "lint:all": "yarn lint:eslint && yarn lint:types",
+    "lint:all": "pnpm lint:eslint && pnpm lint:types",
     "prettier": "prettier --write '**/*.{ts,tsx,js,jsx}'",
     "prettier:check": "prettier --check '**/*.{ts,tsx,js,jsx}'",
-    "verdaccio:release": "tsx ./scripts/verdaccio-release.ts",
-    "release:build": "yarn workspaces foreach --topological-dev --all run build",
-    "release:test": "yarn release:build && yarn test:all",
-    "version": "yarn install --no-immutable && tsx scripts/tidy-changelogs.ts && prettier --write lerna.json && git stage yarn.lock",
-    "version:next": "lerna version --exact --force-publish --no-private --preid next --conventional-commits --conventional-prerelease --no-git-tag-version --no-push --yes",
-    "version:latest": "lerna version --exact --force-publish --no-private --conventional-commits --no-git-tag-version --no-push --yes",
-    "release:latest": "lerna publish from-package --dist-tag latest --yes",
-    "release:next": "lerna publish from-package --canary --preid next --pre-dist-tag next --yes",
-    "build:docs": "cd website && yarn install && yarn build",
+    "verdaccio:release": "tsx scripts/verdaccio-release.ts",
+    "release:build": "pnpm -r run build",
+    "release:test": "pnpm release:build && pnpm test:all",
+    "version:next": "tsx scripts/release.ts version next",
+    "version:latest": "tsx scripts/release.ts version latest",
+    "release:latest": "tsx scripts/release.ts publish latest",
+    "release:next": "tsx scripts/release.ts publish next",
+    "build:docs": "pnpm --dir website install --frozen-lockfile && pnpm --dir website build",
     "size-limit": "size-limit",
     "prepare": "husky install"
   },
@@ -45,11 +44,8 @@
     "eslint-import-resolver-typescript": "^4.4.4",
     "eslint-plugin-import": "^2.32.0",
     "husky": "^8.0.3",
-    "lerna": "^10.0.1",
     "lint-staged": "^13.1.0",
     "mock-fs": "^5.2.0",
-    "npm-cli-login": "^0.1.1",
-    "ora": "^9.1.0",
     "prettier": "3.9.10",
     "size-limit": "^11.1.6",
     "tstyche": "^7.0.0",
@@ -58,10 +54,6 @@
     "typescript-eslint": "^8.56.1",
     "vitest": "catalog:"
   },
-  "workspaces": [
-    "packages/*",
-    "test/*"
-  ],
   "homepage": "https://lingui.dev",
   "repository": {
     "type": "git",
@@ -98,5 +90,5 @@
       ]
     }
   ],
-  "packageManager": "yarn@4.14.1"
+  "packageManager": "pnpm@12.23.0"
 }

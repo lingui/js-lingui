@@ -31,9 +31,5 @@
     "vite": "^7.3.1",
     "vitest": "^4.0.18"
   },
-  "resolutions": {
-    "@lingui/babel-plugin-lingui-macro": "link:../../packages/babel-plugin-lingui-macro",
-    "@lingui/core": "link:../../packages/core",
-    "@lingui/conf": "link:../../packages/conf"
-  }
+  "packageManager": "pnpm@12.23.0"
 }

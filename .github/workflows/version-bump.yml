@@ -30,33 +30,41 @@ jobs:
           # create-pull-request sets up its own auth
           persist-credentials: false
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - name: Setup node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-          cache: 'yarn'
+          cache: 'pnpm'
           scope: '@lingui'
 
       - name: Install dependencies if needed
-        run: yarn install
+        run: pnpm install --frozen-lockfile
 
       - name: Build packages
-        run: yarn release:build
+        run: pnpm release:build
 
       - name: Unit Testing
-        run: yarn test:ci
+        run: pnpm test:ci
 
       - name: Linting & Types
-        run: yarn lint:all
+        run: pnpm lint:all
 
       - name: Versioning packages
-        run: yarn version:${{ inputs.versionType }}
+        run: pnpm version:${{ inputs.versionType }}
+
+      - name: Detect version change
+        id: bump
+        run: |
+          if ! git diff --quiet -- packages/core/package.json; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Read new version
         id: version
-        run: echo "version=$(node -p "require('./lerna.json').version")" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(node -p "require('./packages/core/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - name: Create pull request
+        if: steps.bump.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
         with:
           author: 'Lingui Bot <linguibot@gmail.com>'

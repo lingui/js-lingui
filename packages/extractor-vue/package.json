@@ -47,7 +47,7 @@
     "@vue/compiler-sfc": "^3.2.47"
   },
   "peerDependencies": {
-    "@lingui/vue": "^6"
+    "@lingui/vue": "workspace:^6"
   },
   "peerDependenciesMeta": {
     "@lingui/vue": {

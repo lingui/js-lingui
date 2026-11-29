@@ -12,12 +12,12 @@ This is a simple example of using React with Webpack and Lingui's po-gettext for
 
 1. Install dependencies:
 ```bash
-yarn install
+pnpm install
 ```
 
 2. Start the development server (this will automatically extract and compile):
 ```bash
-yarn start
+pnpm start
 ```
 
 The application will be available at http://localhost:3000
@@ -25,7 +25,7 @@ The application will be available at http://localhost:3000
 ## Building for Production
 
 ```bash
-yarn build
+pnpm build
 ```
 
 ## Key Configuration

@@ -1,0 +1,8 @@
+packages: []
+nodeLinker: hoisted
+overrides:
+  "@lingui/babel-plugin-lingui-macro": "link:../../packages/babel-plugin-lingui-macro"
+  "@lingui/core": "link:../../packages/core"
+  "@lingui/conf": "link:../../packages/conf"
+allowBuilds:
+  "esbuild": true

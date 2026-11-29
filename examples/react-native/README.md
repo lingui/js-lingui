@@ -8,7 +8,7 @@ Note the following instructions can be expanded for any package inside the `pack
 
 For a diff of the necessary changes, see [this commit](https://github.com/lingui/js-lingui/pull/1714/commits/51422cbac57010d3de71c24b0cfa7bd02e9bf7f1).
 
-1. run `yarn install` in the app directory.
+1. run `pnpm install` in the app directory.
 2. change the `metro.config.js` like so:
 
 ```js

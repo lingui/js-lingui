@@ -21,30 +21,44 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
       - name: Setup node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 'lts/*'
-          cache: 'yarn'
+          cache: 'pnpm'
 
       - name: Install dependencies if needed
-        run: yarn install
+        run: pnpm install --frozen-lockfile
 
       - name: Publish with Verdaccio
         run: |
-          git switch -c "pull-request"
-          npm i -g verdaccio@6.5.2 verdaccio-auth-memory@13.0.0 verdaccio-memory@10.4.3
-          nohup verdaccio --config .github/verdaccio/config.yaml &>verdaccio.log &
-          yarn verdaccio:release
+          cp .github/verdaccio/config.yaml "$RUNNER_TEMP/verdaccio.yaml"
+          npm install --global verdaccio@6.5.2
+          verdaccio --config "$RUNNER_TEMP/verdaccio.yaml" >verdaccio.log 2>&1 &
+          curl --fail --retry 10 --retry-connrefused http://127.0.0.1:4873/-/ping
+          pnpm verdaccio:release
 
-      - name: Run tests in vite-project-react-babel
+      - name: Install published packages and test the consumer
+        working-directory: examples/vite-project-react-babel
         run: |
-          cp ./.github/verdaccio/.yarnrc.yml ./examples/vite-project-react-babel/.yarnrc.yml
-          cd ./examples/vite-project-react-babel
-          yarn up "@lingui/*"
-          yarn messages:extract
-          yarn test
-          yarn build
+          cat ../../.github/verdaccio/consumer.yaml >> pnpm-workspace.yaml
+          pnpm update '@lingui/*' --tag local
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict"
+          import { readFileSync } from "node:fs"
+          import project from "./package.json" with { type: "json" }
+          for (const name of Object.keys({ ...project.dependencies, ...project.devDependencies })) {
+            if (!name.startsWith("@lingui/")) continue
+            const metadata = await (await fetch("http://127.0.0.1:4873/" + name)).json()
+            const installed = JSON.parse(readFileSync("node_modules/" + name + "/package.json", "utf8"))
+            assert.equal(installed.version, metadata["dist-tags"].local, name)
+          }
+          NODE
+          pnpm messages:extract
+          pnpm test
+          pnpm build
 
       - name: Print Verdaccio Log
         if: ${{ failure() }}

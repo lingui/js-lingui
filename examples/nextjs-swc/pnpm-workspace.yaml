@@ -1,0 +1,3 @@
+packages: []
+nodeLinker: hoisted
+ignoreScripts: true
