@@ -97,7 +97,7 @@
     "@vue/compiler-core": "^3.4.0"
   },
   "devDependencies": {
-    "@babel/core": "7.29.7",
+    "@babel/core": "7.29.16",
     "@lingui/message-utils": "workspace:*",
     "@lingui/test-utils": "workspace:*",
     "@vitejs/plugin-vue": "^6.0.8",
@@ -108,7 +108,7 @@
     "happy-dom": "^20.0.10",
     "typescript": "catalog:",
     "unbuild": "catalog:",
-    "vite": "8.3.5",
+    "vite": "8.4.0",
     "vitest": "catalog:",
     "vue": "^3.5.42"
   }
