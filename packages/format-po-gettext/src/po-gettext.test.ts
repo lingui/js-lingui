@@ -1043,6 +1043,37 @@ msgstr[1] "many books"
         expect(parsedCatalog).toMatchObject(originalCatalog)
         expect(parsedCatalog).toMatchSnapshot()
       })
+
+      it("should not merge plural entries with different contexts", () => {
+        const duplicateFormatter = createFormat({ mergePlurals: true })
+        const message = "{count, plural, one {# item} other {# items}}"
+
+        const originalCatalog: CatalogType = {
+          [generateMessageId(message, "cart")]: {
+            message,
+            context: "cart",
+            translation:
+              "{count, plural, one {# item in cart} other {# items in cart}}",
+          },
+          [generateMessageId(message, "inbox")]: {
+            message,
+            context: "inbox",
+            translation: "{count, plural, one {# message} other {# messages}}",
+          },
+        }
+
+        const poContent = duplicateFormatter.serialize(
+          originalCatalog,
+          defaultSerializeCtx,
+        ) as string
+
+        const parsedCatalog = duplicateFormatter.parse(
+          poContent,
+          defaultParseCtx,
+        )
+
+        expect(parsedCatalog).toMatchObject(originalCatalog)
+      })
     })
   })
 })
