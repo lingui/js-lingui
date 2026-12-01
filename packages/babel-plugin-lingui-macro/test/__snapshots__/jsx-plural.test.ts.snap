@@ -300,6 +300,27 @@ import { Trans as _Trans } from "@lingui/react";
 
 `;
 
+exports[`Should throw when an option is a fragment 1`] = `
+[SyntaxError: <cwd>/<filename>jsx: Unsupported macro usage. Please check the examples at https://lingui.dev/ref/macro#examples-of-js-macros.
+ If you think this is a bug, fill in an issue at https://github.com/lingui/js-lingui/issues
+
+ Error: Fragments are not supported as \`Plural\` options. Wrap the content of \`one\` in \`<Trans>\` instead.
+  3 |         <Plural
+  4 |           value={count}
+> 5 |           one={<><strong>#</strong> book</>}
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  6 |           other="# books"
+  7 |         />;
+  8 |       
+  1 |
+  2 |         import { Plural } from '@lingui/react/macro';
+> 3 |         <Plural
+    |         ^
+  4 |           value={count}
+  5 |           one={<><strong>#</strong> book</>}
+  6 |           other="# books"]
+`;
+
 exports[`With labeled expression as value 1`] = `
 import { Plural } from "@lingui/react/macro";
 <Plural

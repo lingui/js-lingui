@@ -342,6 +342,16 @@ export class MacroJSX {
       } else {
         let option: ArgToken["options"][number]
 
+        if (
+          value.isJSXFragment() ||
+          (value.isJSXExpressionContainer() &&
+            value.get("expression").isJSXFragment())
+        ) {
+          throw value.buildCodeFrameError(
+            `Fragments are not supported as \`${componentName}\` options. Wrap the content of \`${name}\` in \`<Trans>\` instead.`,
+          )
+        }
+
         if (value.isStringLiteral()) {
           option = (value.node.extra.raw as string).replace(
             /(["'])(.*)\1/,
