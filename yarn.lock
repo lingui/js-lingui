@@ -1966,7 +1966,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@lingui/vite-plugin@workspace:packages/vite-plugin":
+"@lingui/vite-plugin@workspace:*, @lingui/vite-plugin@workspace:packages/vite-plugin":
   version: 0.0.0-use.local
   resolution: "@lingui/vite-plugin@workspace:packages/vite-plugin"
   dependencies:
@@ -9696,6 +9696,7 @@ __metadata:
     "@lingui/babel-plugin-lingui-macro": "workspace:*"
     "@lingui/core": "workspace:*"
     "@lingui/solid": "workspace:*"
+    "@lingui/vite-plugin": "workspace:*"
     "@solidjs/testing-library": "npm:1.0.0-rc.2"
     "@solidjs/vite-plugin": "npm:3.0.1"
     "@solidjs/web": "npm:2.0.4"

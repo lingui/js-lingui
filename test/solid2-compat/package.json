@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run && vitest run --config vitest.ssr.config.ts",
+    "test": "vitest run && vitest run --config vitest.native.config.ts && vitest run --config vitest.ssr.config.ts",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
@@ -15,6 +15,7 @@
   "devDependencies": {
     "@babel/core": "7.29.7",
     "@lingui/babel-plugin-lingui-macro": "workspace:*",
+    "@lingui/vite-plugin": "workspace:*",
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "3.0.1",
     "happy-dom": "^20.0.10",
