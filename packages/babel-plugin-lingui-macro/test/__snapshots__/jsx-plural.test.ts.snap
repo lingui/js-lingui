@@ -197,6 +197,28 @@ import { Trans as _Trans } from "@lingui/react";
 
 `;
 
+exports[`Should decode html entities in string options 1`] = `
+import { Plural } from "@lingui/react/macro";
+<Plural value={count} one="# R&amp;D item" other="# R&amp;D items" />;
+
+↓ ↓ ↓ ↓ ↓ ↓
+
+import { Trans as _Trans } from "@lingui/react";
+<_Trans
+  {
+    /** i18n */
+    ...{
+      id: "UMzwF1",
+      message: "{count, plural, one {# R&D item} other {# R&D items}}",
+      values: {
+        count: count,
+      },
+    }
+  }
+/>;
+
+`;
+
 exports[`Should pick only related attributes and pass thru other 1`] = `
 import { Plural } from "@lingui/react/macro";
 <Plural
