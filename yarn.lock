@@ -9697,6 +9697,7 @@ __metadata:
     "@lingui/core": "workspace:*"
     "@lingui/solid": "workspace:*"
     "@lingui/vite-plugin": "workspace:*"
+    "@solidjs/compiler": "npm:2.0.3"
     "@solidjs/testing-library": "npm:1.0.0-rc.2"
     "@solidjs/vite-plugin": "npm:3.0.1"
     "@solidjs/web": "npm:2.0.4"

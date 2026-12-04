@@ -9,5 +9,8 @@ export default defineConfig({
     dedupe: ["solid-js", "@solidjs/web", "@lingui/core"],
     conditions: ["browser", "development"],
   },
-  test: { environment: "happy-dom", include: ["compat.test.tsx"] },
+  test: {
+    environment: "happy-dom",
+    include: ["compat.test.tsx", "async.test.tsx"],
+  },
 })
