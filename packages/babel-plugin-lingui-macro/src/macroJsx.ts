@@ -353,10 +353,7 @@ export class MacroJSX {
         }
 
         if (value.isStringLiteral()) {
-          option = (value.node.extra.raw as string).replace(
-            /(["'])(.*)\1/,
-            "$2",
-          )
+          option = value.node.value
         } else {
           option = this.tokenizeChildren(value as JSXChildPath)
         }

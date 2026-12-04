@@ -162,6 +162,17 @@ macroTester({
         />;
       `,
     },
+    {
+      name: "Should decode html entities in string options",
+      code: `
+        import { Plural } from '@lingui/react/macro';
+        <Plural
+          value={count}
+          one="# R&amp;D item"
+          other="# R&amp;D items"
+        />;
+      `,
+    },
 
     {
       filename: `jsx-plural-select-nested.js`,
