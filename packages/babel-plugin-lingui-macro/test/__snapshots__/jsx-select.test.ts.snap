@@ -133,3 +133,24 @@ import { Trans as _Trans } from "@lingui/react";
 />;
 
 `;
+
+exports[`Select should throw when a case is a fragment 1`] = `
+[SyntaxError: <cwd>/<filename>jsx: Unsupported macro usage. Please check the examples at https://lingui.dev/ref/macro#examples-of-js-macros.
+ If you think this is a bug, fill in an issue at https://github.com/lingui/js-lingui/issues
+
+ Error: Fragments are not supported as \`Select\` options. Wrap the content of \`_joined\` in \`<Trans>\` instead.
+  3 |         <Select
+  4 |           value={change}
+> 5 |           _joined={<><b>{name}</b> joined</>}
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  6 |           other="Unknown"
+  7 |         />;
+  8 |       
+  1 |
+  2 |         import { Select } from '@lingui/react/macro';
+> 3 |         <Select
+    |         ^
+  4 |           value={change}
+  5 |           _joined={<><b>{name}</b> joined</>}
+  6 |           other="Unknown"]
+`;
