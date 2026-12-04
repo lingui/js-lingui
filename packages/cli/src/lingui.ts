@@ -9,6 +9,7 @@ const packageJson = JSON.parse(
 )
 
 program
+  .executableDir(import.meta.dirname)
   .version(packageJson.version)
   .command("extract [files...]", "Extracts messages from source files")
   .command(

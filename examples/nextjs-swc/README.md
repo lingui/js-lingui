@@ -7,8 +7,8 @@ Looking for the Pages Router? See the [`nextjs-babel`](../nextjs-babel) example.
 ## Getting Started
 
 ```bash
-yarn install
-yarn dev
+pnpm install
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). The proxy picks a locale from the `Accept-Language` header and redirects you to it. Open [http://localhost:3000/es](http://localhost:3000/es) or [http://localhost:3000/pseudo](http://localhost:3000/pseudo) to see the page in another locale.
@@ -29,10 +29,10 @@ The [React Server Components tutorial](https://lingui.dev/tutorials/react-rsc) w
 Extract messages from the source code into `src/locales/*.po`:
 
 ```bash
-yarn lingui:extract
+pnpm lingui:extract
 ```
 
-`yarn build` runs the extraction before `next build`, so the catalogs are always up to date.
+`pnpm build` runs the extraction before `next build`, so the catalogs are always up to date.
 
 ## SWC Plugin Compatibility
 

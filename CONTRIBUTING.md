@@ -21,27 +21,27 @@ The documentation is based on [Docusaurus](https://docusaurus.io/) framework. So
 - Install dependencies:
 
   ```sh
-  yarn install
+  pnpm install
   ```
 
 - To build the docs, watch for changes and preview documentation locally at [http://localhost:3000/](http://localhost:3000/):
 
   ```sh
-  yarn start
+  pnpm start
   ```
 
-- It's also possible to run `yarn build` for single build. Incremental builds are much faster than the first one as only changed files are built.
+- It's also possible to run `pnpm build` for single build. Incremental builds are much faster than the first one as only changed files are built.
 
 - Please lint and validate the documentation before submitting any changes:
 
   ```sh
-  yarn lint
-  yarn checkFormat
+  pnpm lint
+  pnpm checkFormat
   ```
 
 ## Contributing the code
 
-This project uses [yarn][yarninstall] package manager. Please follow [official][yarninstall] docs to install it.
+Install the [pnpm][pnpminstall] version pinned in the root `package.json`. The website and each example have their own lockfile. Run `pnpm install` from the directory you intend to work in.
 
 ### Setup local environment
 
@@ -52,26 +52,26 @@ This project uses [yarn][yarninstall] package manager. Please follow [official][
    cd js-lingui
    ```
 
-2. Install development packages. This project uses [yarn workspaces](https://yarnpkg.com/lang/en/docs/workspaces/), so running `yarn` installs all development packages and also dependencies for all workspaces (inside `packages/*`).
+2. Install development packages. This project uses [pnpm workspaces](https://pnpm.io/workspaces), so running `pnpm install` installs all development packages and also dependencies for all workspaces (inside `packages/*` and `test/*`).
 
    ```sh
-   yarn
+   pnpm install
    ```
 
 3. Build packages. Several integration tests and packages depend on compiled distribution files (`dist/`) of workspace packages, so you must build them before running tests.
 
    ```sh
-   yarn release:build
+   pnpm release:build
    ```
 
 4. Run tests
 
    ```sh
    # Watch mode
-   yarn watch
+   pnpm exec vitest
 
    # Single run
-   yarn test
+   pnpm test
    ```
 
 ### Using development version in your project
@@ -84,58 +84,22 @@ There are two documented ways to do this: first is a generic way described in th
 
 `jsLingui` uses [verdaccio](https://verdaccio.org/), a lightweight local NPM registry, to install local build of packages in examples. You can do the same in your project:
 
-1. Run `verdaccio` locally in docker (follow [verdaccio guide](https://verdaccio.org/docs/en/what-is-verdaccio.html) if you don't want to run it in Docker):
+1. Start an isolated local registry from the repository root.
 
    ```sh
-   docker run -d -it --rm --name verdaccio -p 4873:4873 verdaccio/verdaccio
+   registry_dir=$(mktemp -d)
+   cp .github/verdaccio/config.yaml "$registry_dir/config.yaml"
+   pnpm dlx verdaccio@6.5.2 --config "$registry_dir/config.yaml"
    ```
 
-   > Make sure that your verdaccio user is the same that appears in verdacio-release.js script.
+2. In a second terminal run `pnpm verdaccio:release`. This builds the packages and publishes a unique prerelease under the `local` tag.
+3. In a disposable copy of the consumer project, append the registry settings from `.github/verdaccio/consumer.yaml` to its `pnpm-workspace.yaml` and run `pnpm update '@lingui/*' --tag local`.
 
-2. Publish local build of packages to registry. Run local release script:
+### Recording a release
 
-   ```sh
-   yarn verdaccio:release
-   ```
+For a user-facing change, run `pnpm change` and commit the generated file in `.changeset/`. Describe the change for package users and select its semver impact. Preview pending releases with `pnpm change status`.
 
-3. If you enter inside http://0.0.0.0:4873 (verdaccio instance), you will see your packages published, so you're ready to install them.
-
-4. Inside your project, run:
-
-   with NPM:
-
-   ```sh
-   # Point to your local registry
-   npm config set registry http://0.0.0.0:4873/
-   # Run update-by-scope will update all @lingui packages
-   npx update-by-scope @lingui
-   ```
-
-   with Yarn Classic (1.\*):
-
-   ```sh
-   yarn upgrade --scope @lingui --registry http://0.0.0.0:4873/ --latest
-   ```
-
-   with Yarn Berry:
-
-   ```sh
-   YARN_NPM_REGISTRY_SERVER=http://0.0.0.0:4873/ yarn up "@lingui/*"
-   ```
-
-   with PNPM:
-
-   ```sh
-   pnpm -r up "@lingui/*" --latest --registry=http://0.0.0.0:4873/
-   ```
-
-5. After you make some changes, you need to run the same process. (Releasing + yarn upgrade)
-
-6. When finished testing, restore default registry (only for NPM)
-
-   ```sh
-   npm config set registry https://registry.npmjs.org/
-   ```
+Maintainers run the **version-bump** workflow on `main` for a stable release or `next` for a prerelease. Review and merge the generated PR, then run **release** on the same branch and publish the GitHub Release tagged `v<version>`. All public packages share one version.
 
 #### Testing changes using the React Native example
 
@@ -147,12 +111,12 @@ The process is described in the [React Native example](./examples/react-native) 
 
 Please make sure that all tests pass and linter doesn't report any error before submitting a PR (Don't worry though! If you can't figure out the problem, create a PR anyway, and we'll help you).
 
-- `yarn release:build` - Build all packages (required before running `yarn test`)
-- `yarn lint:all` - Linting & Type testing
-- `yarn test` - Quick test suite (sufficient)
-- `yarn release:test` - Full test suite: builds packages, runs unit tests, e2e tests, and type tests (recommended)
+- `pnpm release:build` - Build all packages (required before running `pnpm test`)
+- `pnpm lint:all` - Linting & Type testing
+- `pnpm test` - Quick test suite (sufficient)
+- `pnpm release:test` - Full test suite: builds packages, runs unit tests, e2e tests, and type tests (recommended)
 
-`yarn release:test` builds all packages, simulates creating packages for NPM, runs unit tests and finally runs integration tests using production build.
+`pnpm release:test` builds all packages, simulates creating packages for NPM, runs unit tests and finally runs integration tests using production build.
 
 Now you can create PR and let CI service do their work!
 
@@ -161,4 +125,4 @@ Now you can create PR and let CI service do their work!
 
 If you need any help, just raise an issue or submit a working draft of PR.
 
-[yarninstall]: https://yarnpkg.com/en/docs/install
+[pnpminstall]: https://pnpm.io/installation

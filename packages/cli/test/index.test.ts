@@ -104,8 +104,8 @@ describe("E2E Extractor Test", () => {
           │ pl          │     10      │   10    │
           └─────────────┴─────────────┴─────────┘
 
-          (Use "yarn extract" to update catalogs with new messages.)
-          (Use "yarn compile" to compile catalogs for production. Alternatively, use bundler plugins: https://lingui.dev/ref/cli#compiling-catalogs-in-ci)
+          (Use "pnpm run extract" to update catalogs with new messages.)
+          (Use "pnpm run compile" to compile catalogs for production. Alternatively, use bundler plugins: https://lingui.dev/ref/cli#compiling-catalogs-in-ci)
         `)
     })
 
@@ -194,8 +194,8 @@ describe("E2E Extractor Test", () => {
           │ pl          │     10      │   10    │
           └─────────────┴─────────────┴─────────┘
 
-          (Use "yarn extract" to update catalogs with new messages.)
-          (Use "yarn compile" to compile catalogs for production. Alternatively, use bundler plugins: https://lingui.dev/ref/cli#compiling-catalogs-in-ci)
+          (Use "pnpm run extract" to update catalogs with new messages.)
+          (Use "pnpm run compile" to compile catalogs for production. Alternatively, use bundler plugins: https://lingui.dev/ref/cli#compiling-catalogs-in-ci)
         `)
     })
 
@@ -667,8 +667,8 @@ describe("E2E Extractor Test", () => {
           │ pl          │     10      │   10    │
           └─────────────┴─────────────┴─────────┘
 
-          (Use "yarn extract" to update catalogs with new messages.)
-          (Use "yarn compile" to compile catalogs for production. Alternatively, use bundler plugins: https://lingui.dev/ref/cli#compiling-catalogs-in-ci)
+          (Use "pnpm run extract" to update catalogs with new messages.)
+          (Use "pnpm run compile" to compile catalogs for production. Alternatively, use bundler plugins: https://lingui.dev/ref/cli#compiling-catalogs-in-ci)
         `)
     })
   })

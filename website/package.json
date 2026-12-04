@@ -75,7 +75,5 @@
     "typescript": "5.9.3",
     "unified": "11.0.5"
   },
-  "resolutions": {
-    "mermaid": "^10.0.0"
-  }
+  "packageManager": "pnpm@12.23.0"
 }

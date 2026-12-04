@@ -1,23 +1,18 @@
-listen: 0.0.0.0:4873
+listen: 127.0.0.1:4873
+storage: ./storage
 auth:
-  auth-memory:
-    users:
-      foo:
-        name: test
-        password: test
-store:
-  memory:
-    limit: 1000
+  htpasswd:
+    file: ./htpasswd
 uplinks:
   npmjs:
     url: https://registry.npmjs.org/
 packages:
+  '@lingui/native-tools*':
+    access: $all
+    proxy: npmjs
+  '@lingui/*':
+    access: $all
+    publish: $authenticated
   '**':
     access: $all
-    publish: $all
     proxy: npmjs
-middlewares:
-  audit:
-    enabled: true
-log:
- - {type: stdout, format: pretty, level: trace}

@@ -5,17 +5,17 @@ This example uses the [Lingui Vite plugin](https://lingui.dev/ref/vite-plugin) w
 Install dependencies:
 
 ```sh
-yarn install
+pnpm install
 ```
 
 Extract messages from the source files:
 
 ```sh
-yarn extract
+pnpm extract
 ```
 
 Compile message catalogs and run the test suite:
 
 ```sh
-yarn test
+pnpm test
 ```

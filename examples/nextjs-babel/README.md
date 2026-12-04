@@ -7,8 +7,8 @@ Looking for the App Router and React Server Components? See the [`nextjs-swc`](.
 ## Getting Started
 
 ```bash
-yarn install
-yarn dev
+pnpm install
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Open [http://localhost:3000/cs](http://localhost:3000/cs) or [http://localhost:3000/pseudo](http://localhost:3000/pseudo) to see the page in another locale.
@@ -27,10 +27,10 @@ Next.js owns the locale routing, Lingui translates the pages.
 Extract messages from the source code into `src/locales/*.po`:
 
 ```bash
-yarn lingui:extract
+pnpm lingui:extract
 ```
 
-`yarn build` runs the extraction before `next build`, so the catalogs are always up to date.
+`pnpm build` runs the extraction before `next build`, so the catalogs are always up to date.
 
 ## Babel vs. SWC
 

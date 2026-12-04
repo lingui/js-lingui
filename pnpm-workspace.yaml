@@ -1,0 +1,48 @@
+packages:
+  - packages/*
+  - test/*
+
+nodeLinker: hoisted
+autoInstallPeers: false
+
+catalog:
+  "@vitest/coverage-v8": 4.1.5
+  typescript: 5.9.3
+  vitest: 4.1.5
+  unbuild: 3.6.1
+
+versioning:
+  fixed:
+    - - "@lingui/babel-plugin-extract-messages"
+      - "@lingui/babel-plugin-lingui-macro"
+      - "@lingui/cli"
+      - "@lingui/conf"
+      - "@lingui/core"
+      - "@lingui/detect-locale"
+      - "@lingui/extractor-vue"
+      - "@lingui/format-csv"
+      - "@lingui/format-json"
+      - "@lingui/format-po"
+      - "@lingui/format-po-gettext"
+      - "@lingui/loader"
+      - "@lingui/message-utils"
+      - "@lingui/metro-transformer"
+      - "@lingui/react"
+      - "@lingui/solid"
+      - "@lingui/vite-plugin"
+      - "@lingui/vue"
+  includePrivatePackages: false
+  ignore:
+    - "@lingui/remote-loader"
+    - "@lingui/test-utils"
+    - "cli-version"
+    - "js-lingui-workspaces"
+    - "node-api"
+    - "node-api-esm"
+  changelog:
+    storage: repository
+
+allowBuilds:
+  esbuild: true
+  msw: false
+  unrs-resolver: false

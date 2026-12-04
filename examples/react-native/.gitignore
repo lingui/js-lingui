@@ -18,10 +18,3 @@ web-build/
 
 # js translation files should be generated as part of build process
 #src/locales/**/*.js
-
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions

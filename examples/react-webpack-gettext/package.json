@@ -5,8 +5,8 @@
   "private": true,
   "main": "src/index.tsx",
   "scripts": {
-    "start": "yarn i18n && webpack serve --mode development",
-    "build": "yarn i18n && webpack --mode production",
+    "start": "pnpm i18n && webpack serve --mode development",
+    "build": "pnpm i18n && webpack --mode production",
     "i18n": "lingui extract && lingui compile",
     "compile": "lingui compile"
   },
@@ -35,5 +35,6 @@
     "webpack": "^5.88.0",
     "webpack-cli": "^5.1.0",
     "webpack-dev-server": "^4.15.0"
-  }
+  },
+  "packageManager": "pnpm@12.23.0"
 }

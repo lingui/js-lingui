@@ -1,0 +1,7 @@
+packages: []
+nodeLinker: hoisted
+overrides:
+  "mermaid": "^10.0.0"
+allowBuilds:
+  "@parcel/watcher": false
+  "core-js": false

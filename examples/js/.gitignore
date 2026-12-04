@@ -1,10 +1,2 @@
 src/locale/_build/
 src/locale/*/*.mjs
-
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions

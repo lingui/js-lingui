@@ -4,7 +4,6 @@ yalc.lock
 dist
 
 npm-debug.log
-yarn-error.log
 
 coverage/
 results/
@@ -15,12 +14,5 @@ junit.xml
 .idea
 *.iml
 
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
 .temp
 .lingui/

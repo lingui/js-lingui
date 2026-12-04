@@ -28,7 +28,7 @@
     "email": "tomas.ehrlich@gmail.com"
   },
   "bin": {
-    "lingui": "./dist/lingui.js"
+    "lingui": "./bin/lingui.js"
   },
   "exports": {
     ".": "./dist/index.js",
@@ -47,6 +47,7 @@
   "files": [
     "LICENSE",
     "README.md",
+    "bin/",
     "dist/"
   ],
   "dependencies": {
