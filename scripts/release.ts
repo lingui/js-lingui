@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process"
-import { readFileSync, readdirSync } from "node:fs"
+import { globSync, readFileSync } from "node:fs"
 
 const [operation, channel] = process.argv.slice(2)
 if (!["latest", "next"].includes(channel)) throw new Error("Invalid channel")
 
-const manifests = readdirSync("packages")
-  .map((dir) => "packages/" + dir + "/package.json")
-  .filter((file) => !manifest(file).private)
+const manifests = globSync("packages/*/package.json").filter(
+  (file) => !manifest(file).private,
+)
 const filters = manifests.flatMap((file) => ["--filter", manifest(file).name])
 const branch = channel === "latest" ? "main" : "next"
 

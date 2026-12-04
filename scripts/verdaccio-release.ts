@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import {
   cpSync,
   mkdtempSync,
-  readdirSync,
+  globSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -41,8 +41,8 @@ async function main() {
       })
     }
     const suffix = "-local." + Date.now()
-    for (const dir of readdirSync(join(stage, "packages"))) {
-      const file = join(stage, "packages", dir, "package.json")
+    for (const path of globSync("packages/*/package.json", { cwd: stage })) {
+      const file = join(stage, path)
       const manifest: { version: string; private?: boolean } = JSON.parse(
         readFileSync(file, "utf8"),
       )
