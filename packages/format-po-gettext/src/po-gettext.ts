@@ -300,7 +300,7 @@ function getContextFromComments(
 }
 
 /**
- * Merges duplicate PO items that have the same msgid and msgid_plural
+ * Merges duplicate PO items that have the same msgctxt, msgid and msgid_plural
  * This happens when plural calls have identical strings but different variables
  */
 function mergeDuplicatePluralEntries(
@@ -314,7 +314,7 @@ function mergeDuplicatePluralEntries(
   for (const item of items) {
     // Only merge items that have msgid_plural (i.e., plural entries)
     if (item.msgid_plural) {
-      const key = `${item.msgid}|||${item.msgid_plural}`
+      const key = `${item.msgctxt}|||${item.msgid}|||${item.msgid_plural}`
       if (!itemMap.has(key)) {
         itemMap.set(key, [])
       }
@@ -549,6 +549,7 @@ export function formatter(
           } else {
             const mergedItem = mergedPlurals.find(
               (merged) =>
+                merged.msgctxt === item.msgctxt &&
                 merged.msgid === item.msgid &&
                 merged.msgid_plural === item.msgid_plural,
             )
