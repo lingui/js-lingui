@@ -55,7 +55,7 @@ describe("I18nProvider", () => {
       expect(getByTestId("static").textContent).toEqual("en")
       expect(getByTestId("dynamic").textContent).toEqual("en")
       expect(staticRenderCount).toEqual(1)
-      expect(dynamicRenderCount).toEqual(4) // initial, subscription reconciliation, cs, en
+      expect(dynamicRenderCount).toEqual(3) // initial, cs, en
     },
   )
 
@@ -131,55 +131,43 @@ describe("I18nProvider", () => {
     expect(container.textContent).toEqual("1_cs2_cs")
   })
 
-  it(
-    "given 'en' locale, if activate('cs') call happens before i18n.on-change subscription in createEffect(), " +
-      "I18nProvider detects that it's stale and updates with the 'cs' locale value",
-    () => {
-      const i18n = setupI18n({
-        locale: "en",
-        messages: { en: {} },
+  it("uses the latest locale on the first render when the locale changes during subscription", () => {
+    const i18n = setupI18n({
+      locale: "en",
+      messages: { en: {} },
+    })
+    let renderCount = 0
+
+    const CurrentLocaleContextConsumer = () => {
+      const { i18n } = useLingui()
+      const locale = createMemo(() => {
+        renderCount++
+        return i18n().locale
       })
-      let renderCount = 0
 
-      const CurrentLocaleContextConsumer = () => {
-        const { i18n } = useLingui()
-        const locale = createMemo(() => {
-          renderCount++
-          return i18n().locale
-        })
+      return <span data-testid="child">{locale()}</span>
+    }
 
-        return <span data-testid="child">{locale()}</span>
+    // Simulate a change just before the listener is registered.
+    const mockSubscriber = vi.fn(() => {
+      i18n.load("cs", {})
+      i18n.activate("cs")
+      return () => {
+        // unsubscriber - noop to make TS happy
       }
+    })
+    vi.spyOn(i18n, "on").mockImplementation(mockSubscriber)
 
-      /**
-       * Note that we're doing exactly what the description says:
-       * but to simulate the equivalent situation, we pass our own mock subscriber
-       * to i18n.on("change", ...) and in it we call i18n.activate("cs") ourselves
-       * so that the condition in createEffect() is met and dependent computations update
-       * */
-      const mockSubscriber = vi.fn(() => {
-        i18n.load("cs", {})
-        i18n.activate("cs")
-        return () => {
-          // unsubscriber - noop to make TS happy
-        }
-      })
-      vi.spyOn(i18n, "on").mockImplementation(mockSubscriber)
+    const { getByTestId } = render(() => (
+      <I18nProvider i18n={i18n}>
+        <CurrentLocaleContextConsumer />
+      </I18nProvider>
+    ))
 
-      const { getByTestId } = render(() => (
-        <I18nProvider i18n={i18n}>
-          <CurrentLocaleContextConsumer />
-        </I18nProvider>
-      ))
-
-      expect(mockSubscriber).toHaveBeenCalledWith(
-        "change",
-        expect.any(Function),
-      )
-      expect(getByTestId("child").textContent).toBe("cs")
-      expect(renderCount).toBe(2)
-    },
-  )
+    expect(mockSubscriber).toHaveBeenCalledWith("change", expect.any(Function))
+    expect(getByTestId("child").textContent).toBe("cs")
+    expect(renderCount).toBe(1)
+  })
 
   it("should render children", () => {
     const i18n = setupI18n({

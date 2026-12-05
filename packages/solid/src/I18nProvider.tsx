@@ -1,15 +1,16 @@
 import {
   Show,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
+  onCleanup,
   useContext,
   type Accessor,
   type Component,
   type Element as JSXElement,
   type ParentProps,
 } from "solid-js"
+import { isServer } from "@solidjs/web"
 import type { I18n } from "@lingui/core"
 import type { TransRenderProps } from "./TransNoContext"
 
@@ -50,11 +51,19 @@ export function useLingui(): I18nContext {
 }
 
 export function I18nProvider(props: I18nProviderProps): JSXElement {
-  const [revision, setRevision] = createSignal(0)
+  const subscription = createMemo(() => {
+    const i18n = props.i18n
+    const [revision, setRevision] = createSignal(0)
+    if (!isServer) {
+      onCleanup(i18n.on("change", () => setRevision((value) => value + 1)))
+    }
+    return { i18n, revision }
+  })
   const i18nSignal = createMemo(
     () => {
+      const { i18n, revision } = subscription()
       revision()
-      return props.i18n
+      return i18n
     },
     { equals: false },
   )
@@ -66,18 +75,6 @@ export function I18nProvider(props: I18nProviderProps): JSXElement {
     _: translate,
     defaultComponent,
   }
-
-  createEffect(
-    () => props.i18n,
-    (i18n) => {
-      const unsubscribe = i18n.on("change", () =>
-        setRevision((value) => value + 1),
-      )
-      // Account for changes between the initial read and subscription.
-      setRevision((value) => value + 1)
-      return unsubscribe
-    },
-  )
 
   return (
     <Show when={!!i18nSignal().locale}>
