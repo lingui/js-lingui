@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run && vitest run --config vitest.native.config.ts && vitest run --config vitest.ssr.config.ts && vitest run --config vitest.hydration.config.ts",
+    "test:e2e": "vitest run && vitest run --config vitest.native.config.ts && vitest run --config vitest.ssr.config.ts && vitest run --config vitest.hydration.config.ts",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {

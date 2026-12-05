@@ -5,6 +5,6 @@ This workspace tests the built `@lingui/solid` entry point, its types, Lingui ma
 From the repository root, build the Lingui packages first, then run:
 
 ```sh
-yarn workspace lingui-solid2-compat test
+yarn workspace lingui-solid2-compat test:e2e
 yarn workspace lingui-solid2-compat check-types
 ```
