@@ -1,6 +1,6 @@
 import {
   createComponent,
-  type JSXElement,
+  type Element as JSXElement,
   type ParentComponent,
 } from "solid-js"
 
