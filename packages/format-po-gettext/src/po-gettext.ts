@@ -38,21 +38,35 @@ type PluralizationContext = {
   pluralizeOn: string[]
 }
 
+type ICUToken = SelectCase["tokens"][number]
+
 // Attempts to turn a single tokenized ICU plural case back into a string.
 function stringifyICUCase(icuCase: SelectCase): string {
-  return icuCase.tokens
+  return stringifyICUTokens(icuCase.tokens)
+}
+
+function stringifyICUTokens(tokens: ICUToken[]): string {
+  return tokens
     .map((token) => {
-      if (token.type === "content") {
-        return token.value
-      } else if (token.type === "octothorpe") {
-        return "#"
-      } else if (token.type === "argument") {
-        return "{" + token.arg + "}"
-      } else {
-        console.warn(
-          `Unexpected token "${token}" while stringifying plural case "${icuCase}". Token will be ignored.`,
-        )
-        return ""
+      switch (token.type) {
+        case "content":
+          return token.value
+        case "octothorpe":
+          return "#"
+        case "argument":
+          return "{" + token.arg + "}"
+        case "function": {
+          const param = token.param ? "," + stringifyICUTokens(token.param) : ""
+          return "{" + token.arg + ", " + token.key + param + "}"
+        }
+        default: {
+          const offset =
+            token.pluralOffset != null ? ` offset:${token.pluralOffset}` : ""
+          const cases = token.cases
+            .map((icuCase) => `${icuCase.key} {${stringifyICUCase(icuCase)}}`)
+            .join(" ")
+          return `{${token.arg}, ${token.type},${offset} ${cases}}`
+        }
       }
     })
     .join("")
