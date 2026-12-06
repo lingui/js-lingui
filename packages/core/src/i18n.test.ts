@@ -460,6 +460,19 @@ describe("I18n", () => {
     })
   })
 
+  it("._ should emit missing event with empty id for descriptor without id", () => {
+    const i18n = setupI18n({
+      locale: "en",
+      messages: { en: {} },
+    })
+
+    const handler = vi.fn()
+    i18n.on("missing", handler)
+    // @ts-expect-error descriptor without an id, as can happen at runtime
+    expect(i18n._({ message: "Hello" })).toEqual("Hello")
+    expect(handler).toHaveBeenCalledWith({ id: "", locale: "en" })
+  })
+
   describe("params.missing - handling missing translations", () => {
     it("._ should return custom string for missing translations", () => {
       const i18n = setupI18n({
