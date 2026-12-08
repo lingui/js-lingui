@@ -81,7 +81,7 @@
     "@solidjs/testing-library": "^0.8.10",
     "babel-preset-solid": "1.9.16",
     "eslint": "^9.39.3",
-    "happy-dom": "^20.0.10",
+    "happy-dom": "^21.0.4",
     "solid-js": "^1.9.5",
     "typescript": "catalog:",
     "unbuild": "3.6.1",

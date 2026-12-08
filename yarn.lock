@@ -1617,7 +1617,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@lingui/detect-locale@workspace:packages/detect-locale"
   dependencies:
-    happy-dom: "npm:^20.9.0"
+    happy-dom: "npm:^21.0.4"
     typescript: "catalog:"
     unbuild: "catalog:"
     vitest: "catalog:"
@@ -1873,7 +1873,7 @@ __metadata:
     eslint: "npm:^9.39.3"
     eslint-plugin-react: "npm:^7.37.5"
     eslint-plugin-react-hooks: "npm:^7.0.1"
-    happy-dom: "npm:^20.9.0"
+    happy-dom: "npm:^21.0.4"
     react: "npm:^18.2.0"
     react-dom: "npm:^18.2.0"
     typescript: "catalog:"
@@ -1912,7 +1912,7 @@ __metadata:
     "@solidjs/testing-library": "npm:^0.8.10"
     babel-preset-solid: "npm:1.9.16"
     eslint: "npm:^9.39.3"
-    happy-dom: "npm:^20.0.10"
+    happy-dom: "npm:^21.0.4"
     solid-js: "npm:^1.9.5"
     typescript: "catalog:"
     unbuild: "npm:3.6.1"
@@ -1993,7 +1993,7 @@ __metadata:
     "@vue/compiler-dom": "npm:^3.5.42"
     "@vue/test-utils": "npm:^2.5.0"
     eslint: "npm:^9.39.3"
-    happy-dom: "npm:^20.0.10"
+    happy-dom: "npm:^21.0.4"
     typescript: "catalog:"
     unbuild: "catalog:"
     vite: "npm:8.3.5"
@@ -7569,9 +7569,9 @@ __metadata:
   linkType: hard
 
 "flatted@npm:^3.2.9":
-  version: 3.3.2
-  resolution: "flatted@npm:3.3.2"
-  checksum: 10/ac3c159742e01d0e860a861164bcfd35bb567ccbebb8a0dd041e61cf3c64a435b917dd1e7ed1c380c2ebca85735fb16644485ec33665bc6aafc3b316aa1eed44
+  version: 3.4.2
+  resolution: "flatted@npm:3.4.2"
+  checksum: 10/a9e78fe5c2c1fcd98209a015ccee3a6caa953e01729778e83c1fe92e68601a63e1e69cd4e573010ca99eaf585a581b80ccf1018b99283e6cbc2117bcba1e030f
   languageName: node
   linkType: hard
 
@@ -8006,9 +8006,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"happy-dom@npm:^20.0.10, happy-dom@npm:^20.9.0":
-  version: 20.14.6
-  resolution: "happy-dom@npm:20.14.6"
+"happy-dom@npm:^21.0.4":
+  version: 21.0.4
+  resolution: "happy-dom@npm:21.0.4"
   dependencies:
     "@types/node": "npm:>=20.0.0"
     "@types/whatwg-mimetype": "npm:^3.0.2"
@@ -8017,7 +8017,7 @@ __metadata:
     entities: "npm:^7.0.1"
     whatwg-mimetype: "npm:^3.0.0"
     ws: "npm:^8.21.0"
-  checksum: 10/d1bc335233067b044e625e969eaadc28a774dda5ca413d919e18d911f3edea44b7eaa286f43cd8992533acd6d469ab1f7467a0e8e7f7cd27d4bf4d45f1f3ab02
+  checksum: 10/708a07432283cab0a29a10571b06cf27c0e30a933bf5f7fe948e18f78ce3875127b09fbed9aa7c6c5d23b06f4dad824eb73bc7a0cbe356febf5f66efb36aabce
   languageName: node
   linkType: hard
 
