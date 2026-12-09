@@ -307,14 +307,15 @@ export class I18n extends EventEmitter<Events> {
 
     let message = options?.message
 
-    if (!id) {
-      id = ""
-    }
-
-    if (!isString(id)) {
+    if (id && !isString(id)) {
       values = id.values || values
       message = id.message
       id = id.id
+    }
+
+    // After unpacking, so a descriptor without an id falls back too.
+    if (!id) {
+      id = ""
     }
 
     // Own-property check so an id like "constructor" or "toString" is
