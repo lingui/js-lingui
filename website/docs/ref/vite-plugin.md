@@ -114,6 +114,131 @@ lingui({
 - `macro` - overrides for the macro options derived from your Lingui configuration. Accepts a partial [`LinguiMacroOptions`](https://www.npmjs.com/package/@lingui/native-tools) object from `@lingui/native-tools`, for example `corePackage`, `jsxPackage`, `jsxPlaceholderAttribute`, `jsxPlaceholderDefaults`, `runtimeModules`, `idPrefixLeader` or `descriptorFields`. Explicit values take precedence over the values from `lingui.config`.
 - `parser` - SWC parser options, the same as [`jsc.parser`](https://swc.rs/docs/configuration/compilation#jscparser) in `.swcrc`. The actual syntax (ECMAScript or TypeScript) and JSX support are inferred from the file name, Decorators are enabled by default. A custom `parser` replaces the defaults, so set `decorators: true` yourself if you need them.
 
+## Per-Chunk Catalog Splitting
+
+Enable `splitByChunk` to automatically split compiled message catalogs 1:1 with Vite/Rollup output chunks so each route or lazy component downloads only the translations it uses, instead of shipping one monolithic catalog per locale.
+
+### Setup
+
+1. Enable `splitByChunk` in `vite.config.ts`:
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { lingui } from "@lingui/vite-plugin";
+
+export default defineConfig({
+  plugins: [
+    lingui({
+      macroTransform: true,
+      splitByChunk: true, // or { strategy: "dynamic-import" | "import-map" | "virtual-path", ... }
+    }),
+  ],
+});
+```
+
+2. Connect your `I18n` instance using the zero-dependency `@lingui/vite-plugin/runtime` helper:
+
+```ts title="src/i18n.ts"
+import { i18n } from "@lingui/core";
+import { registerChunkI18n } from "@lingui/vite-plugin/runtime";
+
+export const chunkI18n = registerChunkI18n(i18n, { initialLocale: "en" });
+
+// Fetches the active chunks' catalogs for "es" and calls i18n.activate("es")
+await chunkI18n.activateLocale("es");
+```
+
+`registerChunkI18n` supports multiple concurrent or late-mounted `I18n` instances (pass `syncGlobalLocale: false` for scoped secondary instances).
+
+:::tip
+Keep `origins: true` (the default in `@lingui/format-po`) in `lingui.config` for fastest builds so the plugin indexes file-to-message mappings directly from catalog origins. If your catalogs are extracted with `origins: false`, the plugin falls back automatically to scanning compiled chunk code for macro-generated message IDs.
+:::
+
+### Runtime Loading Strategies
+
+- **`"dynamic-import"` (default)**: Zero-server SPA mode targeting ES2022+ ESM output (non-ESM formats such as `cjs`, `iife`, or `umd` are skipped with a warning). Each chunk resolves its locale-to-asset URLs via `import.meta.url` (compatible with `base: "/"`, `"/subpath/"`, and `"./"`), applies a BCP-47 locale fallback cascade (`zh-Hant-TW` -> `zh-Hant` -> `zh`, `en-US` -> `en` -> `sourceLocale` -> first available locale), and supports in-place locale switching without page reloads.
+- **`"import-map"`**: Injects bare specifier imports (`@messages/[file]`, or `@messages/groups/[group].js` when grouped) and marks them external automatically in client builds. An SSR or custom HTML server maps each specifier to the active locale's hashed asset via `<script type="importmap">` and `<link rel="modulepreload">` for zero network waterfall, no top-level `await`, and per-locale cache isolation.
+- **`"virtual-path"`**: Injects root-relative imports (`/__i18n/catalogs/[file]`, or `/__i18n/catalogs/groups/[group].js` when grouped) resolved dynamically by an HTTP server or edge worker using `Cookie` / `Accept-Language` and per-locale `ETag` headers, keeping JS chunk hashes stable without top-level `await` or an inline import map.
+
+:::caution
+
+- **Top-level `await` (`dynamic-import`)**: Top-level `await` can invert module evaluation order relative to non-localized sibling modules and turns static chunk dependency chains into sequential catalog fetches. If `<html lang>` can differ from the client-detected locale (cookie, query string, or `localStorage`), set `globalThis.__linguiActiveLocale` in an inline `<head>` script before `<script type="module">`.
+- **Vite 8 `build.chunkImportMap` (`import-map`)**: Browsers such as Firefox reject documents with multiple `<script type="importmap">` tags. If Vite 8's `build.chunkImportMap` already emits a `<script type="importmap">`, merge `@messages/*` entries into that existing tag in place (preserving attributes like `nonce`) instead of appending a second tag.
+- **CDN caching (`virtual-path`)**: Returning `Vary: Cookie` directly behind shared CDNs keys the cache on the full raw `Cookie` header (session, CSRF, analytics cookies). Configure an edge worker or CDN cache policy to key strictly on the locale cookie (and `Accept-Language` if used).
+
+:::
+
+### Locale Tag Separators (`-` and `_`)
+
+Catalog file discovery, `fallbackLocales` lookup, and `dynamic-import` runtime matching treat hyphens (`-`) and underscores (`_`) interchangeably. For example, a catalog stored on disk as `pt_BR/messages.po` or configured in `lingui.config` as `pt_BR` matches requests for `pt-BR` (and vice versa), while preserving your configured locale keys verbatim in manifests and emitted asset paths.
+
+### Grouping Chunk Catalogs
+
+At scale (500+ localized chunks), 1:1 per-chunk catalogs can bloat inline `<script type="importmap">` payloads (~40-200 KB) and increase HTTP/2 request counts. Provide `groupChunk` to merge selected chunks into shared compiled catalogs emitted once per `(group, locale)` with zero proxy JS chunks:
+
+```ts title="vite.config.ts"
+import { defineConfig } from "vite";
+import { lingui, type ChunkGroupContext } from "@lingui/vite-plugin";
+
+function groupChunk(chunk: ChunkGroupContext): string | null {
+  // Derive groups from stable source paths rather than chunk.fileName hashes
+  const match = chunk.localizedModuleIds[0]?.match(/^src\/features\/([^/]+)\//);
+  return match ? match[1] : null; // null falls back to 1:1 splitting
+}
+
+export default defineConfig({
+  plugins: [
+    lingui({
+      macroTransform: true,
+      splitByChunk: {
+        strategy: "import-map",
+        groupChunk,
+      },
+    }),
+  ],
+});
+```
+
+- `ChunkGroupContext` provides `name`, `fileName` (note: may contain a pre-hash placeholder during `renderChunk`, so derive groups from source paths rather than hash suffixes), `facadeModuleId`, `isDynamicEntry`, `moduleIds`, and `localizedModuleIds` (normalized repo-relative POSIX paths; empty when catalogs were extracted with `origins: false`).
+- Return a relative POSIX group path using `[A-Za-z0-9._-]` segments (no `.`, `..`, dotfiles, leading/trailing slashes, backslashes, or whitespace), or `null`/`undefined` for standard 1:1 splitting. `groupChunk` must return the same value for a chunk across `renderChunk` and `generateBundle`.
+- Default grouped specifiers use `@messages/groups/[group].js` (`import-map`), `/__i18n/catalogs/groups/[group].js` (`virtual-path`), and `group:[group]` (`dynamic-import`); default grouped output assets use `[locale]/groups/[group]-messages.js`. Custom `importPathFormat` and `outputFormat` strings also support the `[group]` placeholder.
+
+### Development Mode (`virtual:lingui-chunk-dev`)
+
+During `vite dev`, the plugin serves compiled catalogs on demand from `/__lingui_chunk_dev/<locale>.js`, deduplicates the initial catalog fetch, watches only catalog files, and pushes live HMR updates (`lingui:catalog-update`) on `.po` edits.
+
+For standard Vite HTML apps, `transformIndexHtml` injects `import "virtual:lingui-chunk-dev";` automatically. For backend-rendered HTML dev servers (Django, Rails, Laravel, custom SSR) where `transformIndexHtml` does not run, import it once in your client entry:
+
+```ts
+import "virtual:lingui-chunk-dev";
+```
+
+In production builds and SSR, `virtual:lingui-chunk-dev` compiles to an empty module (`export {};`).
+
+### Accessing Metadata Without `build.manifest`
+
+When `build.manifest` is enabled, the plugin augments `.vite/manifest.json` with `messageVirtualImport` and `messageCatalogs`. When `build.manifest` is `false`, custom SSR or manifest plugins can read `plugin.api.getMessageCatalogs()` directly after `generateBundle`:
+
+```ts
+import type { ChunkSplitPluginAPI } from "@lingui/vite-plugin";
+import type { Plugin } from "vite";
+
+function customSsrManifestPlugin(): Plugin {
+  let chunkSplitApi: ChunkSplitPluginAPI | undefined;
+  return {
+    name: "custom-ssr-manifest",
+    configResolved(config) {
+      chunkSplitApi = config.plugins.find((p) => p.name === "vite-plugin-lingui-chunk-split")?.api as
+        ChunkSplitPluginAPI | undefined;
+    },
+    writeBundle() {
+      const catalogs = chunkSplitApi?.getMessageCatalogs();
+      // ReadonlyMap<chunkFileName, { messageVirtualImport, messageCatalogs }>
+    },
+  };
+}
+```
+
 ## Options
 
 ### `failOnMissing`
@@ -131,6 +256,10 @@ Fail the build when message compilation produces errors.
 ### `macroTransform`
 
 Enable the native macro transform. Accepts `true` or an object with `macro` and `parser` overrides. Default: `false`. See [Native Macro Transform](#native-macro-transform).
+
+### `splitByChunk`
+
+Enable automatic per-chunk message catalog splitting. Accepts `true` (defaults to `strategy: "dynamic-import"`) or a `LinguiChunkSplitOptions` object (`strategy`, `groupChunk`, `importPathFormat`, `outputFormat`, `locales`). Default: `false`. See [Per-Chunk Catalog Splitting](#per-chunk-catalog-splitting).
 
 ## `linguiTransformerBabelPreset`
 
@@ -175,3 +304,4 @@ export default defineConfig({
 
 - [Dynamic Loading](/guides/dynamic-loading-catalogs)
 - [Dynamic Import in Vite](https://vitejs.dev/guide/features.html#dynamic-import)
+- [Per-Chunk Catalog Splitting Example](https://github.com/lingui/js-lingui/tree/main/examples/vite-project-chunk-split)

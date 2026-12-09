@@ -4,7 +4,8 @@
   "description": "Vite plugin that compiles Lingui message catalogs on the fly, so .po files can be imported directly",
   "type": "module",
   "exports": {
-    ".": "./dist/index.mjs"
+    ".": "./dist/index.mjs",
+    "./runtime": "./dist/runtime.mjs"
   },
   "sideEffects": false,
   "license": "MIT",

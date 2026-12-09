@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-09-28 16:13-0700\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/App.tsx:28
+msgid "Hello World from the main chunk!"
+msgstr "Hello World from the main chunk!"
+
+#: src/App.tsx:60
+msgid "Hide Lazy Chunk"
+msgstr "Hide Lazy Chunk"
+
+#: src/LazyPanel.tsx:16
+msgid "Lazy Feature Panel"
+msgstr "Lazy Feature Panel"
+
+#: src/App.tsx:62
+msgid "Load Lazy Chunk"
+msgstr "Load Lazy Chunk"
+
+#: src/LazyPanel.tsx:19
+msgid "This message is split into its own per-chunk catalog and only downloaded when LazyPanel is imported!"
+msgstr "This message is split into its own per-chunk catalog and only downloaded when LazyPanel is imported!"
