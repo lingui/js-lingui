@@ -281,6 +281,19 @@ describe("@lingui/conf", () => {
       })
     })
 
+    it("regional locales fall back to their cldr parent before the base language", () => {
+      const config = makeConfig({
+        locales: ["zh-Hant-HK", "zh-Hant-MO", "pt-AO", "pt-PT"],
+      })
+
+      expect(config.fallbackLocales).toEqual({
+        "zh-Hant-HK": ["zh-Hant", "zh"],
+        "zh-Hant-MO": ["zh-Hant-HK", "zh-Hant", "zh"],
+        "pt-AO": ["pt-PT", "pt"],
+        "pt-PT": "pt",
+      })
+    })
+
     it("if fallbackLocales = false, we dont build the cldr", () => {
       const config = makeConfig({
         locales: ["en-US", "es-MX"],
