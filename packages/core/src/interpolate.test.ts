@@ -201,21 +201,73 @@ describe("interpolate", () => {
     })
   })
 
-  it("should not crash on a unicode sequences", () => {
+  it("should not decode escape sequences in interpolated values", () => {
     const cache = compile("Hey {name}!")
     expect(interpolate(cache, "en", [])({ name: "Joe\\xaa" })).toEqual(
-      "Hey Joeª!",
+      "Hey Joe\\xaa!",
     )
   })
 
-  it("should not crash on a unicode sequences if the same string goes twice in a row", () => {
+  it("should not decode escape sequences in interpolated values if the same string goes twice in a row", () => {
     const cache = compile("Hey {name}!")
     expect(interpolate(cache, "en", [])({ name: "Joe\\xaa" })).toEqual(
-      "Hey Joeª!",
+      "Hey Joe\\xaa!",
     )
     expect(interpolate(cache, "en", [])({ name: "Joe\\xaa" })).toEqual(
-      "Hey Joeª!",
+      "Hey Joe\\xaa!",
     )
+  })
+
+  it("should keep a Windows path in an interpolated value unchanged", () => {
+    const path = String.raw`C:\tools\x64\setup.exe`
+    expect(prepare("Path: {path}")({ path })).toEqual(`Path: ${path}`)
+  })
+
+  it("should keep a literal unicode escape in an interpolated value unchanged", () => {
+    const value = String.raw`\u00fc`
+    expect(prepare("Value: {value}")({ value })).toEqual(`Value: ${value}`)
+  })
+
+  it("should not decode an escape sequence split across adjacent values", () => {
+    expect(
+      prepare("{first}{second}")({ first: String.raw`\u00`, second: "fc" }),
+    ).toEqual(String.raw`\u00fc`)
+  })
+
+  it("should not decode escape sequences in values inside a plural branch", () => {
+    const path = String.raw`C:\tools\x64\setup.exe`
+    const msg = prepare(
+      "{count, plural, one {{path} file} other {{path} files}}",
+    )
+
+    expect(msg({ count: 1, path })).toEqual(`${path} file`)
+    expect(msg({ count: 2, path })).toEqual(`${path} files`)
+  })
+
+  it("should still decode escape sequences in message text", () => {
+    expect(prepare(String.raw`Hello \u00fc, {name}!`)({ name: "Joe" })).toEqual(
+      "Hello ü, Joe!",
+    )
+  })
+
+  it("should decode escape sequences in plain string plural branches", () => {
+    const msg = interpolate(
+      [
+        [
+          "count",
+          "plural",
+          {
+            one: String.raw`\u00fc file`,
+            other: String.raw`\u00fc files`,
+          },
+        ],
+      ] as any,
+      "en",
+      [],
+    )
+
+    expect(msg({ count: 1 })).toEqual("ü file")
+    expect(msg({ count: 2 })).toEqual("ü files")
   })
 
   describe("default variables", () => {
