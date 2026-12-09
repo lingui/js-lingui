@@ -211,6 +211,47 @@ msgstr "active"
     })
   })
 
+  it("should keep nested selects and formatted arguments inside plural cases", () => {
+    const selectMessage =
+      "{count, plural, one {{role, select, admin {One admin invite} other {One invite}}} other {# invites}}"
+    const formatterMessage =
+      "{count, plural, one {# genre: {genres, list}} other {# genres: {genres, list, disjunction}}}"
+
+    const catalog: CatalogType = {
+      [generateMessageId(selectMessage)]: {
+        message: selectMessage,
+        translation: selectMessage,
+      },
+      [generateMessageId(formatterMessage)]: {
+        message: formatterMessage,
+        translation: formatterMessage,
+      },
+    }
+
+    mockConsole((console) => {
+      const pofile = format.serialize(catalog, defaultSerializeCtx) as string
+
+      expect(console.warn).not.toHaveBeenCalled()
+
+      expect(pofile).toContain(
+        'msgid "{role, select, admin {One admin invite} other {One invite}}"',
+      )
+      expect(pofile).toContain('msgid "# genre: {genres, list}"')
+      expect(pofile).toContain(
+        'msgid_plural "# genres: {genres, list, disjunction}"',
+      )
+
+      const parsed = format.parse(pofile, defaultParseCtx) as CatalogType
+
+      expect(parsed[generateMessageId(selectMessage)]!.translation).toBe(
+        selectMessage,
+      )
+      expect(parsed[generateMessageId(formatterMessage)]!.translation).toBe(
+        formatterMessage,
+      )
+    })
+  })
+
   it("should use correct ICU plural cases for languages having an additional plural case for fractions", () => {
     // This tests the edge case described in https://github.com/lingui/js-lingui/pull/677#issuecomment-737152022
     const po = `
