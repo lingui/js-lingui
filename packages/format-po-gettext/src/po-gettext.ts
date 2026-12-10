@@ -76,6 +76,16 @@ const ICU_PLURAL_REGEX = /^{.*, plural, .*}$/
 const ICU_SELECT_REGEX = /^{.*, select(Ordinal)?, .*}$/
 const LINE_ENDINGS = /\r?\n/g
 
+function isSinglePlural(icuMessage: string) {
+  try {
+    const tokens = parseIcu(icuMessage)
+    return tokens.length === 1 && tokens[0].type === "plural"
+  } catch {
+    // Let `serializePlurals` report the parsing error.
+    return true
+  }
+}
+
 // Prefix that is used to identify context information used by this module in PO's "extracted comments".
 const DEFAULT_CTX_PREFIX = "js-lingui:"
 
@@ -99,7 +109,7 @@ function serializePlurals(
   const _simplifiedMessage = icuMessage.replace(LINE_ENDINGS, " ")
 
   // Quick check to see if original message is a plural localization.
-  if (ICU_PLURAL_REGEX.test(_simplifiedMessage)) {
+  if (ICU_PLURAL_REGEX.test(_simplifiedMessage) && isSinglePlural(icuMessage)) {
     try {
       const messageAst = parseIcu(icuMessage)[0] as Select
 
