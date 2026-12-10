@@ -71,13 +71,11 @@ const createI18nStore = (
     context = getI18nContext(i18n, defaultComponent)
   }
 
-  // React subscribes after the first commit and reads the snapshot again
-  // right after, so the change count catches a change emitted in between.
-  // The locale check still matters when i18n comes from another copy of
-  // @lingui/core without changeCount.
   const getSnapshot = () => {
     if (
+      // Covers an i18n from another copy of @lingui/core without changeCount.
       latestLocale !== i18n.locale ||
+      // Catches a change emitted before React subscribes after the first commit.
       latestChangeCount !== i18n.changeCount
     ) {
       updateContext()

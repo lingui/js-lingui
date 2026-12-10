@@ -323,8 +323,7 @@ describe("I18nProvider", () => {
       messages: { en: {} },
     })
 
-    // A child's render effect runs before the provider's effect, where it
-    // subscribes.
+    // A render effect runs before the provider's effect, where it subscribes.
     const LoadMessages = () => {
       createRenderEffect(() => {
         i18n.load("en", { greeting: "Hello World" })

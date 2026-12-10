@@ -165,9 +165,7 @@ export class I18n extends EventEmitter<Events> {
   }
 
   /**
-   * Number of "change" events emitted so far. Lets a consumer that was not
-   * listening yet tell whether anything changed since it last read the state,
-   * since `load` merges messages in place and may leave the locale unchanged.
+   * Number of "change" events emitted, so a late subscriber can tell it missed one even when the locale is unchanged.
    */
   get changeCount(): number {
     return this._changeCount

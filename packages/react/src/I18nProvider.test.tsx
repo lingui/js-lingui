@@ -268,8 +268,7 @@ describe("I18nProvider", () => {
       messages: { en: {} },
     })
 
-    // A child's layout effect runs after the provider renders and before
-    // its subscription, which React attaches in a passive effect.
+    // A layout effect runs before the provider subscribes, which React does in a passive effect.
     const LoadMessages = () => {
       React.useLayoutEffect(() => {
         i18n.load("en", { greeting: "Hello World" })
