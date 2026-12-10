@@ -18,6 +18,13 @@ const config: Config = {
     },
   },
   themes: ["@docusaurus/theme-mermaid"],
+  scripts: [
+    {
+      src: "https://analytics.ahrefs.com/analytics.js",
+      "data-key": "0cNonaTTlbWthDxt4iKy6w",
+      async: true,
+    },
+  ],
   themeConfig: {
     colorMode: {
       disableSwitch: false,
