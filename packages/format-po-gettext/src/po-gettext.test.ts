@@ -252,6 +252,40 @@ msgstr "active"
     })
   })
 
+  it("should keep messages that are not a single plural as raw ICU", () => {
+    const format = createFormat({ disableSelectWarning: true })
+    const trailingTextMessage =
+      "{count, plural, one {# result} other {# results}} for {query}"
+    const selectMessage =
+      "{gender, select, male {{count, plural, one {his item} other {his items}}} other {{count, plural, one {their item} other {their items}}}}"
+
+    const catalog: CatalogType = {
+      [generateMessageId(trailingTextMessage)]: {
+        message: trailingTextMessage,
+        translation: trailingTextMessage,
+      },
+      [generateMessageId(selectMessage)]: {
+        message: selectMessage,
+        translation: selectMessage,
+      },
+    }
+
+    const pofile = format.serialize(catalog, defaultSerializeCtx) as string
+
+    expect(pofile).not.toContain("msgid_plural")
+    expect(pofile).toContain(`msgid "${trailingTextMessage}"`)
+    expect(pofile).toContain(`msgid "${selectMessage}"`)
+
+    const parsed = format.parse(pofile, defaultParseCtx) as CatalogType
+
+    expect(parsed[generateMessageId(trailingTextMessage)]!.translation).toBe(
+      trailingTextMessage,
+    )
+    expect(parsed[generateMessageId(selectMessage)]!.translation).toBe(
+      selectMessage,
+    )
+  })
+
   it("should use correct ICU plural cases for languages having an additional plural case for fractions", () => {
     // This tests the edge case described in https://github.com/lingui/js-lingui/pull/677#issuecomment-737152022
     const po = `
