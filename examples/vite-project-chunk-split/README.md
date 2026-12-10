@@ -41,7 +41,7 @@ Click **"Load Lazy Chunk"** to dynamically import `LazyPanel.tsx` and observe in
 
 ### 2. `strategy: "import-map"` (Recommended for SSR / Custom HTML Servers)
 - **How it works**:
-  - Chunks contain a static import: `import * as __lingui_chunk_catalog__ from "@messages/assets/LazyPanel-<hash>.js";`.
+  - Chunks contain a static import: `import { messages as __lingui_chunk_messages__ } from "@messages/assets/LazyPanel-<hash>.js";`.
   - The plugin automatically marks `@messages/*` as external in client builds so users do not need manual bundler external configuration.
   - At request time, [`server.mjs`](./server.mjs) reads `.vite/manifest.json`, resolves the user's locale (`?lang=`, cookie, or `Accept-Language`), and injects `<link rel="modulepreload">` plus a single `<script type="importmap">` via `injectImportMapAndPreloads`.
 - **Benefits**:
@@ -53,7 +53,7 @@ Click **"Load Lazy Chunk"** to dynamically import `LazyPanel.tsx` and observe in
 
 ### 3. `strategy: "virtual-path"` (Server Route / Edge Worker Resolution)
 - **How it works**:
-  - Chunks import from a fixed server path: `import * as __lingui_chunk_catalog__ from "/__i18n/catalogs/assets/LazyPanel-<hash>.js";`.
+  - Chunks import from a fixed server path: `import { messages as __lingui_chunk_messages__ } from "/__i18n/catalogs/assets/LazyPanel-<hash>.js";`.
   - [`server.mjs`](./server.mjs) intercepts `GET /__i18n/catalogs/*`, looks up the active locale's compiled asset in `.vite/manifest.json`, and serves it with:
     ```http
     Cache-Control: public, max-age=0, must-revalidate

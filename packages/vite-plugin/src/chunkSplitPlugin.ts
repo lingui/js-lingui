@@ -23,6 +23,10 @@ export interface ChunkGroupContext {
    * or stable directory prefixes rather than the hash suffix.
    */
   readonly fileName: string
+  /**
+   * Normalized root-relative POSIX path of the chunk's facade module, or `null`
+   * for shared or virtual-facade chunks.
+   */
   readonly facadeModuleId: string | null
   readonly isDynamicEntry: boolean
   readonly moduleIds: readonly string[]
@@ -344,7 +348,7 @@ function buildChunkGroupContext(
   return {
     name: chunk.name ?? "",
     fileName: chunk.fileName.replace(/\\/g, "/"),
-    facadeModuleId: chunk.facadeModuleId ?? null,
+    facadeModuleId: activeCompiler.normalizePath(chunk.facadeModuleId) || null,
     isDynamicEntry: !!chunk.isDynamicEntry,
     moduleIds: Object.freeze([...chunk.moduleIds]),
     localizedModuleIds: Object.freeze(
@@ -478,6 +482,7 @@ export function createChunkSplitPluginInternal(
   const externalRegex = new RegExp(`^${escapeRegExp(externalPrefix)}`)
 
   let compiler: ChunkCatalogCompiler | undefined
+  let compilerSearchRoot: string | undefined
   let config: ResolvedConfig | undefined
   let isBuild = false
   let warnedNonVite = false
@@ -498,16 +503,19 @@ export function createChunkSplitPluginInternal(
   function buildCompiler(fallbackRoot?: string): ChunkCatalogCompiler {
     const sharedConfig = options?.linguiConfig ?? getLinguiConfig?.()
     const targetRoot = options?.cwd ?? fallbackRoot
+    const resolvedTargetRoot = targetRoot ? path.resolve(targetRoot) : undefined
+    compilerSearchRoot = resolvedTargetRoot
     const canReuseShared =
       !!options?.linguiConfig ||
       !!(
         sharedConfig &&
-        (!targetRoot ||
-          path.resolve(sharedConfig.rootDir) === path.resolve(targetRoot))
+        (!resolvedTargetRoot ||
+          path.resolve(sharedConfig.rootDir) === resolvedTargetRoot)
       )
     return new ChunkCatalogCompiler({
       rootDir:
-        targetRoot ?? (canReuseShared ? sharedConfig?.rootDir : undefined),
+        resolvedTargetRoot ??
+        (canReuseShared ? sharedConfig?.rootDir : undefined),
       configPath: options?.configPath,
       skipValidation: options?.skipValidation,
       linguiConfig: canReuseShared ? sharedConfig : undefined,
@@ -727,10 +735,14 @@ export function createChunkSplitPluginInternal(
       }
 
       const desiredRoot = options?.cwd ?? resolvedConfig.root
+      const resolvedDesiredRoot = desiredRoot
+        ? path.resolve(desiredRoot)
+        : undefined
       if (
         !compiler ||
-        (desiredRoot &&
-          path.resolve(compiler.rootDir) !== path.resolve(desiredRoot))
+        (!options?.linguiConfig &&
+          resolvedDesiredRoot &&
+          compilerSearchRoot !== resolvedDesiredRoot)
       ) {
         compiler = buildCompiler(resolvedConfig.root)
       }
@@ -1106,9 +1118,11 @@ void loadDev(undefined, false).catch(() => {});
           activeCompiler.sourceLocale,
         )
       } else {
+        // Leave `locale` undefined in server-selected single-locale modes so fallback
+        // catalogs (e.g. "en" served for "en-US") load into the runtime's active locale.
         loaderInjection =
-          `import * as __lingui_chunk_catalog__ from ${JSON.stringify(catalogKey)};\n` +
-          `(globalThis.__linguiLoad ??= (m, l, cn) => (globalThis.__linguiQueue ??= []).push([m, l, cn]))(__lingui_chunk_catalog__.messages, __lingui_chunk_catalog__.locale, ${JSON.stringify(catalogKey)});\n`
+          `import { messages as __lingui_chunk_messages__ } from ${JSON.stringify(catalogKey)};\n` +
+          `(globalThis.__linguiLoad ??= (m, l, cn) => (globalThis.__linguiQueue ??= []).push([m, l, cn]))(__lingui_chunk_messages__, undefined, ${JSON.stringify(catalogKey)});\n`
       }
 
       const directiveMatch = code.match(LEADING_DIRECTIVES_RE)

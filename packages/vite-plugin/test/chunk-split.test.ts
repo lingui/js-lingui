@@ -526,9 +526,12 @@ describe("per-chunk catalog splitting (@lingui/vite-plugin)", () => {
     const renderedCode = rendered!.code as string
     expect(
       renderedCode.startsWith(
-        '"use client";\nimport * as __lingui_chunk_catalog__ from "@custom-i18n/assets/editor-1a2b.js";',
+        '"use client";\nimport { messages as __lingui_chunk_messages__ } from "@custom-i18n/assets/editor-1a2b.js";',
       ),
     ).toBe(true)
+    expect(renderedCode).toContain(
+      '(__lingui_chunk_messages__, undefined, "@custom-i18n/assets/editor-1a2b.js");',
+    )
     expect(rendered!.map?.mappings).toBe("AAAA;;;AAAA;AACA")
 
     chunk.code = renderedCode
@@ -822,7 +825,7 @@ describe("per-chunk catalog splitting (@lingui/vite-plugin)", () => {
       undefined,
     )
     expect(fallbackRes?.code).toContain(
-      'import * as __lingui_chunk_catalog__ from "@messages/assets/fallback-app.js";',
+      'import { messages as __lingui_chunk_messages__ } from "@messages/assets/fallback-app.js";',
     )
   })
 
@@ -933,7 +936,7 @@ describe("per-chunk catalog splitting (@lingui/vite-plugin)", () => {
       )
       expect(
         fs.readFileSync(path.join(root, "dist/client", entry.file), "utf8"),
-      ).toContain("import * as __lingui_chunk_catalog__")
+      ).toContain("import { messages as __lingui_chunk_messages__ }")
     }
 
     const ssrFiles = fs.readdirSync(path.join(root, "dist/ssr"), {
@@ -945,7 +948,7 @@ describe("per-chunk catalog splitting (@lingui/vite-plugin)", () => {
         path.join(root, "dist/ssr", relJs),
         "utf8",
       )
-      expect(ssrCode).not.toContain("__lingui_chunk_catalog__")
+      expect(ssrCode).not.toContain("__lingui_chunk_messages__")
       expect(ssrCode).not.toContain("@messages/")
       expect(ssrCode).not.toContain("__linguiLoad")
     }
@@ -2208,7 +2211,7 @@ describe("per-chunk catalog splitting (@lingui/vite-plugin)", () => {
         c.localizedModuleIds.includes("src/checkout/stepA.ts"),
       )!
       expect(stepACtx.isDynamicEntry).toBe(true)
-      expect(stepACtx.facadeModuleId).toBeTruthy()
+      expect(stepACtx.facadeModuleId).toBe("src/checkout/stepA.ts")
       expect(stepACtx.moduleIds.length).toBeGreaterThan(0)
 
       const catalogs = api.getMessageCatalogs()
@@ -2246,7 +2249,7 @@ describe("per-chunk catalog splitting (@lingui/vite-plugin)", () => {
       ).toHaveLength(5)
       for (const f of [fileA, fileB]) {
         expect(fs.readFileSync(path.join(outDir, f), "utf8")).toContain(
-          'import * as __lingui_chunk_catalog__ from "@messages/groups/checkout.js";',
+          'import { messages as __lingui_chunk_messages__ } from "@messages/groups/checkout.js";',
         )
       }
 
@@ -2337,7 +2340,7 @@ describe("per-chunk catalog splitting (@lingui/vite-plugin)", () => {
         { format: "es" },
       )
       expect(vpRes!.code).toContain(
-        'import * as __lingui_chunk_catalog__ from "/__i18n/catalogs/groups/checkout.js";',
+        'import { messages as __lingui_chunk_messages__ } from "/__i18n/catalogs/groups/checkout.js";',
       )
 
       const customPlugin = createChunkSplitPlugin({
@@ -2383,10 +2386,10 @@ describe("per-chunk catalog splitting (@lingui/vite-plugin)", () => {
         format: "es",
       }))!.code
       expect(groupedChunk.code).toContain(
-        'import * as __lingui_chunk_catalog__ from "@i18n/features/checkout.js";',
+        'import { messages as __lingui_chunk_messages__ } from "@i18n/features/checkout.js";',
       )
       expect(dollarChunk.code).toContain(
-        'import * as __lingui_chunk_catalog__ from "@i18n/assets/$id-abc123.js";',
+        'import { messages as __lingui_chunk_messages__ } from "@i18n/assets/$id-abc123.js";',
       )
 
       const emitted: { fileName?: string; source: string }[] = []
@@ -2662,5 +2665,250 @@ describe("per-chunk catalog splitting (@lingui/vite-plugin)", () => {
       ).filter((f) => f.includes("-messages"))
       expect(emittedCatalogs).toHaveLength(2)
     }
+  })
+
+  describe("import-map server fallback locale", () => {
+    async function buildResolvedChunk(servedLocale: "en" | "es") {
+      const root = createTempProject({
+        "lingui.config.mjs": makeLinguiConfigJs({ locales: ["en", "es"] }),
+        "src/entry.ts": `
+          import { t } from "@lingui/core/macro"
+          export const greet = () => t({ id: "fallback_greet", message: "Hello World" })
+        `,
+        "locales/en/messages.po": makePo([
+          {
+            id: "fallback_greet",
+            msgstr: "Hello World",
+            origin: "src/entry.ts:3",
+          },
+        ]),
+        "locales/es/messages.po": makePo([
+          {
+            id: "fallback_greet",
+            msgstr: "Hola Mundo",
+            origin: "src/entry.ts:3",
+          },
+        ]),
+      })
+      tempDirs.push(root)
+
+      const { outDir, api } = await buildFixture({
+        root,
+        strategy: "import-map",
+      })
+      const [entryFile, meta] = [...api.getMessageCatalogs().entries()][0]!
+      const catalogUrl = pathToFileURL(
+        path.join(outDir, meta.messageCatalogs[servedLocale]!),
+      ).href
+      const resolvedFile = path.join(outDir, `entry-${servedLocale}.mjs`)
+      fs.writeFileSync(
+        resolvedFile,
+        fs
+          .readFileSync(path.join(outDir, entryFile), "utf8")
+          .replace(
+            JSON.stringify(meta.messageVirtualImport),
+            JSON.stringify(catalogUrl),
+          ),
+        "utf8",
+      )
+      return pathToFileURL(resolvedFile).href
+    }
+
+    it("loads a fallback catalog into registerChunkI18n's active initialLocale", async () => {
+      const chunkUrl = await buildResolvedChunk("en")
+      const entryMod = (await import(chunkUrl)) as { greet: () => string }
+      const handle = registerChunkI18n(globalI18n, { initialLocale: "en-US" })
+      expect(entryMod.greet()).toBe("Hello World")
+      handle.dispose()
+    })
+
+    it("leaves locale undefined for custom __linguiLoad hooks so they default to i18n.locale", async () => {
+      const chunkUrl = await buildResolvedChunk("en")
+      const customI18n = setupI18n({
+        locale: "en-US",
+        messages: { "en-US": {} },
+      })
+      let receivedLocale: string | undefined = "sentinel"
+      ;(globalThis as Record<string, any>).__linguiLoad = (
+        messages: Record<string, any>,
+        locale = customI18n.locale,
+      ) => {
+        receivedLocale = locale
+        customI18n.load(locale, messages)
+      }
+
+      await import(chunkUrl)
+      expect(receivedLocale).toBe("en-US")
+      expect(customI18n._("fallback_greet")).toBe("Hello World")
+    })
+
+    it("falls back to document.documentElement.lang when initialLocale is omitted", async () => {
+      const chunkUrl = await buildResolvedChunk("es")
+      const g = globalThis as Record<string, any>
+      const prevDoc = g.document
+      g.document = { documentElement: { lang: "es-AR" } }
+      try {
+        await import(chunkUrl)
+        const docI18n = setupI18n()
+        const handle = registerChunkI18n(docI18n)
+        docI18n.activate("es-AR")
+        expect(docI18n._("fallback_greet")).toBe("Hola Mundo")
+        handle.dispose()
+      } finally {
+        if (prevDoc === undefined) {
+          delete g.document
+        } else {
+          g.document = prevDoc
+        }
+      }
+    })
+  })
+
+  describe("monorepo sub-app root resolution", () => {
+    function createMonorepoFixture() {
+      const monorepoRoot = createTempProject({
+        "lingui.config.mjs": makeLinguiConfigJs({ locales: ["en", "es"] }),
+        "packages/shared/banner.ts": `
+          import { t } from "@lingui/core/macro"
+          export const renderBanner = () => t({ id: "mono_banner", message: "Shared Banner" })
+        `,
+        "apps/web/src/entry.ts": `
+          import { t } from "@lingui/core/macro"
+          import { renderBanner } from "../../../packages/shared/banner"
+          export const renderEntry = () =>
+            t({ id: "mono_entry", message: "App Entry" }) + " | " + renderBanner()
+          export const loadLazy = () => import("./lazy")
+        `,
+        "apps/web/src/lazy.ts": `
+          import { t } from "@lingui/core/macro"
+          export const renderLazy = () => t({ id: "mono_lazy", message: "Lazy Route" })
+        `,
+        "locales/en/messages.po": makePo([
+          {
+            id: "mono_banner",
+            msgstr: "Shared Banner",
+            origin: "packages/shared/banner.ts:3",
+          },
+          {
+            id: "mono_entry",
+            msgstr: "App Entry",
+            origin: "apps/web/src/entry.ts:4",
+          },
+          {
+            id: "mono_lazy",
+            msgstr: "Lazy Route",
+            origin: "apps/web/src/lazy.ts:3",
+          },
+        ]),
+        "locales/es/messages.po": makePo([
+          {
+            id: "mono_banner",
+            msgstr: "Banner Compartido",
+            origin: "packages/shared/banner.ts:3",
+          },
+          {
+            id: "mono_entry",
+            msgstr: "Entrada App",
+            origin: "apps/web/src/entry.ts:4",
+          },
+          {
+            id: "mono_lazy",
+            msgstr: "Ruta Perezosa",
+            origin: "apps/web/src/lazy.ts:3",
+          },
+        ]),
+      })
+      tempDirs.push(monorepoRoot)
+      return path.join(monorepoRoot, "apps/web")
+    }
+
+    async function buildSubApp(appRoot: string, plugins: any[]) {
+      const outDir = path.join(appRoot, "dist")
+      await build({
+        root: appRoot,
+        configFile: false,
+        logLevel: "silent",
+        plugins,
+        build: {
+          outDir,
+          manifest: true,
+          rolldownOptions: {
+            input: path.join(appRoot, "src/entry.ts"),
+            external: ["@lingui/core"],
+            preserveEntrySignatures: "exports-only",
+          },
+        },
+      })
+      return outDir
+    }
+
+    it("matches root PO origins and normalizes facadeModuleId relative to linguiConfig.rootDir", async () => {
+      const appRoot = createMonorepoFixture()
+      const seenContexts: ChunkGroupContext[] = []
+      const plugins = lingui({
+        cwd: appRoot,
+        macroTransform: true,
+        splitByChunk: {
+          strategy: "import-map",
+          groupChunk(chunk) {
+            seenContexts.push(chunk)
+            return chunk.facadeModuleId?.startsWith("apps/web/src/lazy")
+              ? "lazy-route"
+              : null
+          },
+        },
+      })
+      const outDir = await buildSubApp(appRoot, plugins)
+      const chunkPlugin = plugins.find(
+        (p) => p.name === "vite-plugin-lingui-chunk-split",
+      )!
+      const catalogs = (
+        chunkPlugin.api as ChunkSplitPluginAPI
+      ).getMessageCatalogs()
+      expect(catalogs.size).toBe(2)
+
+      expect(
+        seenContexts.find((c) => c.facadeModuleId === "apps/web/src/entry.ts")
+          ?.localizedModuleIds,
+      ).toEqual(["apps/web/src/entry.ts", "packages/shared/banner.ts"])
+      expect(
+        seenContexts.find((c) => c.facadeModuleId === "apps/web/src/lazy.ts")
+          ?.localizedModuleIds,
+      ).toEqual(["apps/web/src/lazy.ts"])
+
+      const entryMeta = [...catalogs.entries()].find(([f]) =>
+        f.includes("entry"),
+      )![1]
+      const lazyMeta = [...catalogs.entries()].find(([f]) =>
+        f.includes("lazy"),
+      )![1]
+      expect(lazyMeta.messageVirtualImport).toBe(
+        "@messages/groups/lazy-route.js",
+      )
+      expect(
+        fs.readFileSync(
+          path.join(outDir, entryMeta.messageCatalogs.es!),
+          "utf8",
+        ),
+      ).toContain("Banner Compartido")
+      expect(
+        fs.readFileSync(
+          path.join(outDir, lazyMeta.messageCatalogs.es!),
+          "utf8",
+        ),
+      ).toContain("Ruta Perezosa")
+    })
+
+    it("discovers linguiConfig.rootDir from Vite root when createChunkSplitPlugin omits cwd", async () => {
+      const appRoot = createMonorepoFixture()
+      const chunkPlugin = createChunkSplitPlugin({ strategy: "import-map" })
+      await buildSubApp(appRoot, [
+        ...lingui({ cwd: appRoot, macroTransform: true }),
+        chunkPlugin,
+      ])
+      expect(
+        (chunkPlugin.api as ChunkSplitPluginAPI).getMessageCatalogs().size,
+      ).toBe(2)
+    })
   })
 })

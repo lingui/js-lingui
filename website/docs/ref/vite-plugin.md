@@ -199,7 +199,7 @@ export default defineConfig({
 });
 ```
 
-- `ChunkGroupContext` provides `name`, `fileName` (note: may contain a pre-hash placeholder during `renderChunk`, so derive groups from source paths rather than hash suffixes), `facadeModuleId`, `isDynamicEntry`, `moduleIds`, and `localizedModuleIds` (normalized repo-relative POSIX paths; empty when catalogs were extracted with `origins: false`).
+- `ChunkGroupContext` provides `name`, `fileName` (note: may contain a pre-hash placeholder during `renderChunk`, so derive groups from source paths rather than hash suffixes), `facadeModuleId` (normalized root-relative POSIX path, or `null` for shared/virtual chunks), `isDynamicEntry`, `moduleIds`, and `localizedModuleIds` (normalized root-relative POSIX paths; empty when catalogs were extracted with `origins: false`).
 - Return a relative POSIX group path using `[A-Za-z0-9._-]` segments (no `.`, `..`, dotfiles, leading/trailing slashes, backslashes, or whitespace), or `null`/`undefined` for standard 1:1 splitting. `groupChunk` must return the same value for a chunk across `renderChunk` and `generateBundle`.
 - Default grouped specifiers use `@messages/groups/[group].js` (`import-map`), `/__i18n/catalogs/groups/[group].js` (`virtual-path`), and `group:[group]` (`dynamic-import`); default grouped output assets use `[locale]/groups/[group]-messages.js`. Custom `importPathFormat` and `outputFormat` strings also support the `[group]` placeholder.
 

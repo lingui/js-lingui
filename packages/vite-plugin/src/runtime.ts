@@ -81,6 +81,7 @@ interface LinguiChunkGlobal {
   __linguiChunkLoads?: Record<string, Promise<void>>
   __linguiActiveLocale?: string
   __linguiRuntime?: RuntimeState
+  document?: { documentElement?: { lang?: string } }
 }
 
 const cloneMessages = (source?: RawChunkMessages): RawChunkMessages =>
@@ -360,7 +361,11 @@ function dispatchChunkMessages(
 
   for (const entry of state.entries) {
     const targetLocale =
-      locale || entry.i18n.locale || g.__linguiActiveLocale || "en"
+      locale ||
+      entry.i18n.locale ||
+      g.__linguiActiveLocale ||
+      g.document?.documentElement?.lang ||
+      "en"
     if (
       state.drainDepth > 0 ||
       (state.batchDepthByLocale.get(targetLocale) ?? 0) > 0
@@ -439,6 +444,7 @@ export function registerChunkI18n(
       options?.initialLocale ||
       i18n.locale ||
       g.__linguiActiveLocale ||
+      g.document?.documentElement?.lang ||
       "en"
     let merged = replayByLocale.get(targetLocale)
     if (!merged) {

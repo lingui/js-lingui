@@ -143,19 +143,19 @@ export class ChunkCatalogCompiler {
   private messageDigestsLocalesKey = ""
 
   constructor(options?: ChunkCatalogCompilerOptions) {
-    const resolvedRoot = path.resolve(
+    const searchRoot = path.resolve(
       options?.rootDir ?? options?.linguiConfig?.rootDir ?? process.cwd(),
     )
     this.linguiConfig =
       options?.linguiConfig ??
       getConfig({
-        cwd: resolvedRoot,
+        cwd: searchRoot,
         configPath: options?.configPath,
         skipValidation: options?.skipValidation,
       })
-    this.rootDir = path.resolve(
-      options?.rootDir ?? this.linguiConfig.rootDir ?? resolvedRoot,
-    )
+    // PO origin paths are relative to `linguiConfig.rootDir` (e.g. a monorepo root
+    // above a nested Vite app root), so normalize module IDs against that root.
+    this.rootDir = path.resolve(this.linguiConfig.rootDir || searchRoot)
     this.sourceLocale = this.linguiConfig.sourceLocale ?? ""
     const rawFallbacks = this.linguiConfig.fallbackLocales
     this.fallbackLocales =
@@ -226,12 +226,15 @@ export class ChunkCatalogCompiler {
 
   /**
    * Normalizes a Vite/Rollup module ID or PO origin path to a root-relative POSIX
-   * path without query/hash suffixes, returning `""` for virtual (`\0...`) modules.
+   * path without query/hash suffixes, returning `""` for empty or virtual (`\0...`) IDs.
    * Example: `"/repo/src/App.tsx?import"` -> `"src/App.tsx"`.
    */
-  normalizePath(filePath: string): string {
+  normalizePath(filePath?: string | null): string {
+    if (!filePath) {
+      return ""
+    }
     const clean = filePath.split("?")[0]!.split("#")[0]!
-    if (clean.startsWith("\0")) {
+    if (!clean || clean.startsWith("\0")) {
       return ""
     }
     const rel = path.isAbsolute(clean)
