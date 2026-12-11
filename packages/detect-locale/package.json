@@ -44,7 +44,7 @@
     "dist/"
   ],
   "devDependencies": {
-    "happy-dom": "^20.9.0",
+    "happy-dom": "^21.0.4",
     "typescript": "catalog:",
     "unbuild": "catalog:",
     "vitest": "catalog:"
