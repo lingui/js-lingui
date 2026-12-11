@@ -108,7 +108,7 @@
     "happy-dom": "^21.0.4",
     "typescript": "catalog:",
     "unbuild": "catalog:",
-    "vite": "8.3.5",
+    "vite": "8.4.2",
     "vitest": "catalog:",
     "vue": "^3.5.42"
   }
