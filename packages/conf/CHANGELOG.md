@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.13.0](https://github.com/lingui/js-lingui/compare/v6.12.0...v6.13.0) (2026-12-11)
+
+### Bug Fixes
+
+* **conf:** fall back to regional parents for zh-Hant-* and pt-* ([#2802](https://github.com/lingui/js-lingui/issues/2802)) ([70934ab](https://github.com/lingui/js-lingui/commit/70934ab4ea32be72a2ae4460c46d5c8eb70a68e0))
+
+### Features
+
+* **conf:** make descriptorFields available in LinguiConfig ([#2780](https://github.com/lingui/js-lingui/issues/2780)) ([055eae5](https://github.com/lingui/js-lingui/commit/055eae55ec525a0e88fa23eaa3610b7817f5645c))
+
 # [6.12.0](https://github.com/lingui/js-lingui/compare/v6.11.0...v6.12.0) (2026-11-03)
 
 **Note:** Version bump only for package @lingui/conf

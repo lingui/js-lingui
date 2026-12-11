@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.13.0](https://github.com/lingui/js-lingui/compare/v6.12.0...v6.13.0) (2026-12-11)
+
+### Bug Fixes
+
+* **macro:** decode html entities in jsx choice string options ([#2795](https://github.com/lingui/js-lingui/issues/2795)) ([39e8229](https://github.com/lingui/js-lingui/commit/39e822983058281bfcf9e37015a7e7f155e44f3a))
+* **macro:** throw when a JSX choice option is a fragment ([#2792](https://github.com/lingui/js-lingui/issues/2792)) ([9452f07](https://github.com/lingui/js-lingui/commit/9452f073ce8bc651227b926903f48f65286eb0fb))
+
+### Features
+
+* **conf:** make descriptorFields available in LinguiConfig ([#2780](https://github.com/lingui/js-lingui/issues/2780)) ([055eae5](https://github.com/lingui/js-lingui/commit/055eae55ec525a0e88fa23eaa3610b7817f5645c))
+
 # [6.12.0](https://github.com/lingui/js-lingui/compare/v6.11.0...v6.12.0) (2026-11-03)
 
 **Note:** Version bump only for package @lingui/babel-plugin-lingui-macro
