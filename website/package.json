@@ -23,6 +23,7 @@
     "@mdx-js/react": "3.1.1",
     "@signalwire/docusaurus-plugin-llms-txt": "^1.2.2",
     "clsx": "2.1.1",
+    "docusaurus-plugin-copy-page-button": "^0.8.7",
     "docusaurus-plugin-sass": "^0.2.7",
     "lucide-react": "^1.64.0",
     "prism-react-renderer": "^2.4.1",

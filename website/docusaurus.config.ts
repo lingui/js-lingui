@@ -147,6 +147,12 @@ const config: Config = {
   ],
   plugins: [
     "docusaurus-plugin-sass",
+    // "Open in ChatGPT / Claude" use the per-page Markdown from the llms.txt plugin below.
+    // Four actions keep the menu short enough to open below the button.
+    [
+      "docusaurus-plugin-copy-page-button",
+      { markdownUrl: true, placement: "toc", enabledActions: ["copy", "view", "chatgpt", "claude"] },
+    ],
     [
       "@signalwire/docusaurus-plugin-llms-txt",
       {
