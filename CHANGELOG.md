@@ -3,6 +3,26 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.13.0](https://github.com/lingui/js-lingui/compare/v6.12.0...v6.13.0) (2026-12-11)
+
+### Bug Fixes
+
+* **cli:** report conflicting default messages from the worker pool instead of crashing ([#2782](https://github.com/lingui/js-lingui/issues/2782)) ([4228f09](https://github.com/lingui/js-lingui/commit/4228f0928af27f99213108e855ed853ebc3f31f9))
+* **conf:** fall back to regional parents for zh-Hant-* and pt-* ([#2802](https://github.com/lingui/js-lingui/issues/2802)) ([70934ab](https://github.com/lingui/js-lingui/commit/70934ab4ea32be72a2ae4460c46d5c8eb70a68e0))
+* **core:** do not decode escape sequences inside interpolated values ([#2803](https://github.com/lingui/js-lingui/issues/2803)) ([1873604](https://github.com/lingui/js-lingui/commit/1873604f9fe78f5e9905368ec8b86be3c2d1c332))
+* **core:** fall back to empty id for descriptors without an id ([#2799](https://github.com/lingui/js-lingui/issues/2799)) ([9cf4e63](https://github.com/lingui/js-lingui/commit/9cf4e63e04e95c9cf7413dac6b98a743a7be61f4))
+* **format-po-gettext:** don't merge plurals with different contexts ([#2793](https://github.com/lingui/js-lingui/issues/2793)) ([823baf5](https://github.com/lingui/js-lingui/commit/823baf5f01547abb5657c7b7fe2023d0390d4ae2))
+* **format-po-gettext:** keep formatted arguments and nested selects in plural cases ([#2798](https://github.com/lingui/js-lingui/issues/2798)) ([3d073c6](https://github.com/lingui/js-lingui/commit/3d073c6fca995da9b523d327a16b3abf90a1eebb))
+* **format-po-gettext:** only convert messages that are a single plural ([#2808](https://github.com/lingui/js-lingui/issues/2808)) ([b5837b0](https://github.com/lingui/js-lingui/commit/b5837b0ef20b760fbc42cf88d7800d6c3d59c910))
+* **macro:** decode html entities in jsx choice string options ([#2795](https://github.com/lingui/js-lingui/issues/2795)) ([39e8229](https://github.com/lingui/js-lingui/commit/39e822983058281bfcf9e37015a7e7f155e44f3a))
+* **macro:** throw when a JSX choice option is a fragment ([#2792](https://github.com/lingui/js-lingui/issues/2792)) ([9452f07](https://github.com/lingui/js-lingui/commit/9452f073ce8bc651227b926903f48f65286eb0fb))
+* pick up i18n changes emitted before I18nProvider subscribes ([#2776](https://github.com/lingui/js-lingui/issues/2776)) ([b0b6c9f](https://github.com/lingui/js-lingui/commit/b0b6c9fca421238a71cc716b91c668df69a3b68c))
+* **vite-plugin:** detect production mode in non-vite rolldown tools ([#2783](https://github.com/lingui/js-lingui/issues/2783)) ([40791a4](https://github.com/lingui/js-lingui/commit/40791a4e0052dc6133f2f77b1052cb811592c238))
+
+### Features
+
+* **conf:** make descriptorFields available in LinguiConfig ([#2780](https://github.com/lingui/js-lingui/issues/2780)) ([055eae5](https://github.com/lingui/js-lingui/commit/055eae55ec525a0e88fa23eaa3610b7817f5645c))
+
 # [6.12.0](https://github.com/lingui/js-lingui/compare/v6.11.0...v6.12.0) (2026-11-03)
 
 ### Bug Fixes

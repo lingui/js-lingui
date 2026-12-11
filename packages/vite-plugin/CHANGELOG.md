@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.13.0](https://github.com/lingui/js-lingui/compare/v6.12.0...v6.13.0) (2026-12-11)
+
+### Bug Fixes
+
+* **vite-plugin:** detect production mode in non-vite rolldown tools ([#2783](https://github.com/lingui/js-lingui/issues/2783)) ([40791a4](https://github.com/lingui/js-lingui/commit/40791a4e0052dc6133f2f77b1052cb811592c238))
+
 # [6.12.0](https://github.com/lingui/js-lingui/compare/v6.11.0...v6.12.0) (2026-11-03)
 
 ### Bug Fixes
