@@ -81,7 +81,12 @@ const getDefaultFormats = (
       number(
         locales,
         value,
-        style(format) || ({ style: format } as Intl.NumberFormatOptions),
+        style(format) ||
+          // ICU `integer` style, mapped like in messageformat:
+          // https://github.com/messageformat/messageformat/blob/df2da92bf6541a77aac2ce3cdcd0100bed2b2c5b/mf1/packages/runtime/src/fmt/number.ts
+          (format === "integer"
+            ? { maximumFractionDigits: 0 }
+            : ({ style: format } as Intl.NumberFormatOptions)),
       ),
 
     date: (
