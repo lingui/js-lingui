@@ -6,7 +6,7 @@ const delimiter = "%&&&%"
 /**
  * Regex should match HTML tags
  * It was taken from https://haacked.com/archive/2004/10/25/usingregularexpressionstomatchhtml.aspx/
- * Example: https://regex101.com/r/bDHD9z/3
+ * Example: https://regex101.com/r/vf0O7o/1
  * Tag names also allow `.` and `-` in between, as named placeholders do.
  */
 const HTMLRegex =
