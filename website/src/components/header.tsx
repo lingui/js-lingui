@@ -2,6 +2,7 @@ import React from "react";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { Button } from "./ui/button";
+import { AgentSetupButton } from "./agent-setup-button";
 
 export function Header(): React.ReactElement {
   const { siteConfig = { url: "", title: "", tagline: "" } } = useDocusaurusContext();
@@ -39,9 +40,7 @@ export function Header(): React.ReactElement {
 
           <div className="my-6 flex flex-wrap items-center justify-center gap-4">
             <Button href={useBaseUrl("/introduction")}>Get Started</Button>
-            <Button href={useBaseUrl("/examples")} isOutline={true}>
-              Examples
-            </Button>
+            <AgentSetupButton />
           </div>
           <iframe
             src={"https://ghbtns.com/github-btn.html?user=lingui&repo=js-lingui&type=star&count=true&size=large"}

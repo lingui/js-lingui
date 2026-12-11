@@ -9395,6 +9395,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"docusaurus-plugin-copy-page-button@npm:^0.8.7":
+  version: 0.8.7
+  resolution: "docusaurus-plugin-copy-page-button@npm:0.8.7"
+  peerDependencies:
+    "@docusaurus/core": ^3.0.0
+    react: ^18.0.0 || ^19.0.0
+  checksum: 10/7707f68d11ffa7ac0019019e00dd8a88e1928628a09745ff01fbc74df388d09030006c7b1004a49678f4286305aca595674fafe9b4f86f0cfb2e4778a530bd11
+  languageName: node
+  linkType: hard
+
 "docusaurus-plugin-sass@npm:^0.2.7":
   version: 0.2.7
   resolution: "docusaurus-plugin-sass@npm:0.2.7"
@@ -12626,6 +12636,7 @@ __metadata:
     "@typescript-eslint/eslint-plugin": "npm:8.72.1"
     "@typescript-eslint/parser": "npm:8.72.1"
     clsx: "npm:2.1.1"
+    docusaurus-plugin-copy-page-button: "npm:^0.8.7"
     docusaurus-plugin-sass: "npm:^0.2.7"
     eslint: "npm:9.39.5"
     eslint-plugin-react: "npm:7.37.5"
