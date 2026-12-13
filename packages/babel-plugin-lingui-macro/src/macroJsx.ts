@@ -9,6 +9,7 @@ import type {
   JSXSpreadAttribute,
   Literal,
   Node,
+  ObjectProperty,
   StringLiteral,
   TemplateLiteral,
   SourceLocation,
@@ -23,6 +24,7 @@ import cleanJSXElementLiteralChild from "./utils/cleanJSXElementLiteralChild"
 import {
   createMessageDescriptorFromTokens,
   ResolvedDescriptorFields,
+  TextWithLoc,
 } from "./messageDescriptorUtils"
 import { MacroJsContext, tokenizeExpression } from "./macroJsAst"
 import { LinguiConfigNormalized } from "@lingui/conf"
@@ -158,6 +160,32 @@ export class MacroJSX {
     }
   }
 
+  resolveIdAttribute = (
+    attr: JSXAttribute | JSXSpreadAttribute | undefined,
+  ): TextWithLoc | ObjectProperty | null => {
+    const staticValue = maybeNodeValue(attr)
+    if (staticValue) {
+      return staticValue
+    }
+
+    if (
+      attr?.type === "JSXAttribute" &&
+      attr.value?.type === "JSXExpressionContainer" &&
+      attr.value.expression.type !== "JSXEmptyExpression"
+    ) {
+      const property = this.types.objectProperty(
+        this.types.identifier(MsgDescriptorPropKey.id),
+        attr.value.expression,
+      )
+      if (attr.loc) {
+        property.loc = attr.loc
+      }
+      return property
+    }
+
+    return null
+  }
+
   stripMacroAttributes = (path: NodePath<JSXElement>) => {
     const { attributes } = path.node.openingElement
     const id = attributes.find(this.attrName([MsgDescriptorPropKey.id]))
@@ -183,7 +211,7 @@ export class MacroJSX {
     }
 
     return {
-      id: maybeNodeValue(id),
+      id: this.resolveIdAttribute(id),
       message: maybeNodeValue(message),
       comment: maybeNodeValue(comment),
       context: maybeNodeValue(context),

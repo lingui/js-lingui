@@ -41,6 +41,69 @@ macroTester({
       `,
     },
     {
+      name: "Preserve custom ID (dynamic expression)",
+      code: `
+        import { Trans } from '@lingui/react/macro';
+        const dynId = "dynamic";
+        <Trans id={dynId}>Hello World</Trans>;
+        <Trans id={getId()}>Hello World</Trans>;
+        <Trans id={\`msg.\${key}\`}>Hello World</Trans>;
+      `,
+      expected: `
+        import { Trans as _Trans } from "@lingui/react";
+        const dynId = "dynamic";
+        <_Trans
+          {
+            /** i18n */
+            ...{
+              id: dynId,
+              message: "Hello World",
+            }
+          }
+        />;
+        <_Trans
+          {
+            /** i18n */
+            ...{
+              id: getId(),
+              message: "Hello World",
+            }
+          }
+        />;
+        <_Trans
+          {
+            /** i18n */
+            ...{
+              id: \`msg.\${key}\`,
+              message: "Hello World",
+            }
+          }
+        />;
+      `,
+    },
+    {
+      name: "Preserve dynamic ID on choice JSX macros",
+      code: `
+        import { Plural } from '@lingui/react/macro';
+        <Plural id={dynId} value={count} one="# book" other="# books" />;
+      `,
+      expected: `
+        import { Trans as _Trans } from "@lingui/react";
+        <_Trans
+          {
+            /** i18n */
+            ...{
+              id: dynId,
+              message: "{count, plural, one {# book} other {# books}}",
+              values: {
+                count: count,
+              },
+            }
+          }
+        />;
+      `,
+    },
+    {
       name: "Should preserve reserved props: `comment`, `context`, `render`, `id`",
       code: `
         import { Trans } from '@lingui/react/macro';

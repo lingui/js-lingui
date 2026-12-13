@@ -344,5 +344,41 @@ describe("jsx macro", () => {
 
       expect(idProp.value).toEqual(types.stringLiteral("module.greeting"))
     })
+
+    it("preserves dynamic expression id attributes", () => {
+      const macro = createMacro(() => undefined)
+      const exp = parseExpression("<Trans id={dynId}>Hello</Trans>")
+      const node = macro.replacePath(exp) as JSXElement
+      const spread = node.openingElement
+        .attributes[0] as types.JSXSpreadAttribute
+      const descriptor = spread.argument as types.ObjectExpression
+      const idProp = descriptor.properties[0] as types.ObjectProperty
+
+      expect(types.isIdentifier(idProp.value, { name: "dynId" })).toBe(true)
+    })
+
+    it("preserves dynamic id without applying static idPrefix", () => {
+      const macro = createMacro(() => ({ idPrefix: "module." }))
+      const exp = parseExpression("<Trans id={getId()}>Hello</Trans>")
+      const node = macro.replacePath(exp) as JSXElement
+      const spread = node.openingElement
+        .attributes[0] as types.JSXSpreadAttribute
+      const descriptor = spread.argument as types.ObjectExpression
+      const idProp = descriptor.properties[0] as types.ObjectProperty
+
+      expect(types.isCallExpression(idProp.value)).toBe(true)
+    })
+
+    it("falls back to generated id for boolean JSX id attributes", () => {
+      const macro = createMacro(() => undefined)
+      const exp = parseExpression("<Trans id>Hello</Trans>")
+      const node = macro.replacePath(exp) as JSXElement
+      const spread = node.openingElement
+        .attributes[0] as types.JSXSpreadAttribute
+      const descriptor = spread.argument as types.ObjectExpression
+      const idProp = descriptor.properties[0] as types.ObjectProperty
+
+      expect(types.isStringLiteral(idProp.value)).toBe(true)
+    })
   })
 })
