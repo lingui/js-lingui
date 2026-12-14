@@ -75,7 +75,7 @@
     "@lingui/react": "workspace:^",
     "@lingui/test-utils": "workspace:^",
     "@rolldown/plugin-babel": "^0.3.0",
-    "rolldown": "1.2.15",
+    "rolldown": "1.4.0",
     "typescript": "catalog:",
     "unbuild": "catalog:",
     "vite": "^8.0.3",

@@ -77,15 +77,15 @@
   "devDependencies": {
     "@babel/core": "7.29.7",
     "@lingui/test-utils": "workspace:*",
-    "@rollup/plugin-babel": "7.1.0",
+    "@rollup/plugin-babel": "7.2.0",
     "@solidjs/testing-library": "^0.8.10",
-    "babel-preset-solid": "1.9.16",
+    "babel-preset-solid": "1.9.19",
     "eslint": "^9.39.3",
     "happy-dom": "^21.0.4",
     "solid-js": "^1.9.5",
     "typescript": "catalog:",
     "unbuild": "3.6.1",
-    "vite": "8.3.5",
+    "vite": "8.4.2",
     "vite-plugin-solid": "^2.11.12",
     "vitest": "catalog:"
   }
