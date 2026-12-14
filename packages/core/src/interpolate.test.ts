@@ -201,6 +201,28 @@ describe("interpolate", () => {
     })
   })
 
+  it("should round a number with the integer style", () => {
+    const integer = prepare("{value, number, integer}")
+    expect(integer({ value: 1234.56 })).toEqual("1,235")
+    expect(integer({ value: 1234 })).toEqual("1,234")
+    expect(integer({ value: 0.4 })).toEqual("0")
+    // a tie rounds away from zero (the Intl default), not to even as in ICU
+    expect(integer({ value: 2.5 })).toEqual("3")
+    expect(integer({ value: -2.5 })).toEqual("-3")
+
+    expect(
+      prepare("{value, number, integer}", "de")({ value: 1234.56 }),
+    ).toEqual("1.235")
+  })
+
+  it("should prefer a custom format named integer over the integer style", () => {
+    const integer = prepare("{value, number, integer}")
+    const formats = {
+      integer: { maximumFractionDigits: 1 } satisfies Intl.NumberFormatOptions,
+    }
+    expect(integer({ value: 1234.56 }, formats)).toEqual("1,234.6")
+  })
+
   it("should not decode escape sequences in interpolated values", () => {
     const cache = compile("Hey {name}!")
     expect(interpolate(cache, "en", [])({ name: "Joe\\xaa" })).toEqual(
