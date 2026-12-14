@@ -1,0 +1,33 @@
+{
+  "name": "vite-project-chunk-split",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "extract": "lingui extract",
+    "build:dynamic": "STRATEGY=dynamic-import vite build",
+    "build:import-map": "STRATEGY=import-map vite build",
+    "build:virtual-path": "STRATEGY=virtual-path vite build",
+    "serve": "node server.mjs",
+    "start:dynamic": "yarn build:dynamic && node server.mjs",
+    "start:import-map": "yarn build:import-map && node server.mjs",
+    "start:virtual-path": "yarn build:virtual-path && node server.mjs"
+  },
+  "dependencies": {
+    "@lingui/core": "^6.12.0",
+    "@lingui/react": "^6.12.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@lingui/cli": "^6.12.0",
+    "@lingui/conf": "^6.12.0",
+    "@lingui/format-po": "^6.12.0",
+    "@lingui/vite-plugin": "^6.12.0",
+    "@types/react": "^18.3.27",
+    "@types/react-dom": "^18.3.7",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.0"
+  }
+}
