@@ -20,6 +20,15 @@ describe("PseudoLocalization", () => {
     )
   })
 
+  it("should not pseudolocalize named placeholders", () => {
+    expect(
+      pseudoLocalize("Read the <docs-link>docs</docs-link><line-break/>"),
+    ).toEqual("Ŕēàď ţĥē <docs-link>ďōćś</docs-link><line-break/>")
+    expect(pseudoLocalize("Read the <nav.link>docs</nav.link>")).toEqual(
+      "Ŕēàď ţĥē <nav.link>ďōćś</nav.link>",
+    )
+  })
+
   describe("Plurals", () => {
     it("with value", () => {
       expect(
