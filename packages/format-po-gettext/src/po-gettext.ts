@@ -79,7 +79,14 @@ const LINE_ENDINGS = /\r?\n/g
 function isSinglePlural(icuMessage: string) {
   try {
     const tokens = parseIcu(icuMessage)
-    return tokens.length === 1 && tokens[0].type === "plural"
+    const [token] = tokens
+    return (
+      tokens.length === 1 &&
+      token.type === "plural" &&
+      // gettext plural forms have no equivalent for `offset` or exact matches like `=0`
+      token.pluralOffset == null &&
+      token.cases.every((icuCase) => !icuCase.key.startsWith("="))
+    )
   } catch {
     // Let `serializePlurals` report the parsing error.
     return true

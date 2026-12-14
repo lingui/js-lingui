@@ -286,6 +286,39 @@ msgstr "active"
     )
   })
 
+  it("should keep plurals that gettext cannot express as raw ICU", () => {
+    const exactMessage =
+      "{count, plural, =0 {No items} one {# item} other {# items}}"
+    const offsetMessage =
+      "{count, plural, offset:1 one {you and # other} other {you and # others}}"
+
+    const catalog: CatalogType = {
+      [generateMessageId(exactMessage)]: {
+        message: exactMessage,
+        translation: exactMessage,
+      },
+      [generateMessageId(offsetMessage)]: {
+        message: offsetMessage,
+        translation: offsetMessage,
+      },
+    }
+
+    const pofile = format.serialize(catalog, defaultSerializeCtx) as string
+
+    expect(pofile).not.toContain("msgid_plural")
+    expect(pofile).toContain(`msgid "${exactMessage}"`)
+    expect(pofile).toContain(`msgid "${offsetMessage}"`)
+
+    const parsed = format.parse(pofile, defaultParseCtx) as CatalogType
+
+    expect(parsed[generateMessageId(exactMessage)]!.translation).toBe(
+      exactMessage,
+    )
+    expect(parsed[generateMessageId(offsetMessage)]!.translation).toBe(
+      offsetMessage,
+    )
+  })
+
   it("should use correct ICU plural cases for languages having an additional plural case for fractions", () => {
     // This tests the edge case described in https://github.com/lingui/js-lingui/pull/677#issuecomment-737152022
     const po = `
