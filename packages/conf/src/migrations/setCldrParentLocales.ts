@@ -11,8 +11,14 @@ export function setCldrParentLocales(
   }
 
   if (!config.fallbackLocales?.default) {
+    // Catalog.readAll opens fallback files even for unconfigured locales.
+    const es419 = config.locales.find((tag) => tag.toLowerCase() === "es-419")
+    const es = es419 && config.locales.find((tag) => tag.toLowerCase() === "es")
     config.locales.forEach((locale) => {
-      const fl = getCldrParentLocale(locale.toLowerCase())
+      const fl = getCldrParentLocale(
+        locale.toLowerCase(),
+        es419 && (es ? [es419, es] : es419),
+      )
       if (fl && !(config.fallbackLocales as FallbackLocales)[locale]) {
         config.fallbackLocales = {
           ...config.fallbackLocales,
@@ -25,7 +31,11 @@ export function setCldrParentLocales(
   return config as unknown as LinguiConfigNormalized
 }
 
-export function getCldrParentLocale(sourceLocale: string) {
+export function getCldrParentLocale(
+  sourceLocale: string,
+  es419Fallback?: string | string[],
+) {
+  const regionalSpanish = es419Fallback ?? "es"
   return {
     "en-ag": "en",
     "en-ai": "en",
@@ -121,29 +131,31 @@ export function getCldrParentLocale(sourceLocale: string) {
     "en-nl": "en",
     "en-se": "en",
     "en-si": "en",
-    "es-ar": "es",
-    "es-bo": "es",
-    "es-br": "es",
-    "es-bz": "es",
-    "es-cl": "es",
-    "es-co": "es",
-    "es-cr": "es",
-    "es-cu": "es",
-    "es-do": "es",
-    "es-ec": "es",
+    "es-ar": regionalSpanish,
+    "es-bo": regionalSpanish,
+    "es-br": regionalSpanish,
+    "es-bz": regionalSpanish,
+    "es-cl": regionalSpanish,
+    "es-co": regionalSpanish,
+    "es-cr": regionalSpanish,
+    "es-cu": regionalSpanish,
+    "es-do": regionalSpanish,
+    "es-ec": regionalSpanish,
     "es-es": "es",
-    "es-gt": "es",
-    "es-hn": "es",
-    "es-mx": "es",
-    "es-ni": "es",
-    "es-pa": "es",
-    "es-pe": "es",
-    "es-pr": "es",
-    "es-py": "es",
-    "es-sv": "es",
-    "es-us": "es",
-    "es-uy": "es",
-    "es-ve": "es",
+    "es-gt": regionalSpanish,
+    "es-hn": regionalSpanish,
+    // es-JP has no default fallback without es-419.
+    "es-jp": es419Fallback,
+    "es-mx": regionalSpanish,
+    "es-ni": regionalSpanish,
+    "es-pa": regionalSpanish,
+    "es-pe": regionalSpanish,
+    "es-pr": regionalSpanish,
+    "es-py": regionalSpanish,
+    "es-sv": regionalSpanish,
+    "es-us": regionalSpanish,
+    "es-uy": regionalSpanish,
+    "es-ve": regionalSpanish,
     "pt-ao": ["pt-PT", "pt"],
     "pt-ch": ["pt-PT", "pt"],
     "pt-cv": ["pt-PT", "pt"],
