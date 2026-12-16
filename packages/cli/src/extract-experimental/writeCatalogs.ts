@@ -72,6 +72,10 @@ export async function writeCatalogs(
 
   const stat: AllCatalogsType = {}
 
+  // Without an existing catalog, all non-source locales get the same untranslated
+  // catalog, so merge and sort it only once
+  let untranslated: { catalog: CatalogType; sorted: CatalogType } | undefined
+
   for (const locale of locales) {
     const catalogOutput = resolveCatalogPath(
       outputPattern,
@@ -81,20 +85,29 @@ export async function writeCatalogs(
       format.getCatalogExtension(),
     )
 
-    const catalog = mergeCatalog(
-      await format.read(catalogOutput, locale),
-      messages,
-      locale === linguiConfig.sourceLocale,
-      { overwrite },
-    )
+    const isSourceLocale = locale === linguiConfig.sourceLocale
+    const prevCatalog = await format.read(catalogOutput, locale)
+    const isUntranslated = !prevCatalog && !isSourceLocale
 
-    await format.write(
-      catalogOutput,
-      cleanAndSort(catalog, clean, linguiConfig.orderBy),
-      locale,
-    )
+    let entry = isUntranslated ? untranslated : undefined
 
-    stat[locale] = catalog
+    if (!entry) {
+      const catalog = mergeCatalog(prevCatalog, messages, isSourceLocale, {
+        overwrite,
+      })
+      entry = {
+        catalog,
+        sorted: cleanAndSort(catalog, clean, linguiConfig.orderBy),
+      }
+
+      if (isUntranslated) {
+        untranslated = entry
+      }
+    }
+
+    await format.write(catalogOutput, entry.sorted, locale)
+
+    stat[locale] = entry.catalog
   }
 
   return { type: "catalogs", stats: getAllStats(stat) }
