@@ -128,6 +128,28 @@ describe("interpolate", () => {
     )
   })
 
+  it("should replace the octothorpe inside a select nested in a plural", () => {
+    const cache = prepare(
+      "{count, plural, one {# item} other {{gender, select, male {# items for him} female {# items for her} other {# items}}}}",
+    )
+    expect(cache({ count: 3, gender: "male" })).toEqual("3 items for him")
+    expect(cache({ count: 3, gender: "female" })).toEqual("3 items for her")
+    expect(cache({ count: 3, gender: "unknown" })).toEqual("3 items")
+    expect(cache({ count: 1, gender: "male" })).toEqual("1 item")
+
+    const ordinal = prepare(
+      "{place, selectordinal, other {{gender, select, male {#th man} other {#th place}}}}",
+    )
+    expect(ordinal({ place: 4, gender: "male" })).toEqual("4th man")
+  })
+
+  it("should keep the octothorpe of the innermost plural", () => {
+    const cache = prepare(
+      "{count, plural, other {{count2, plural, other {# inner}} # outer}}",
+    )
+    expect(cache({ count: 9, count2: 2 })).toEqual("2 inner 9 outer")
+  })
+
   it("should interpolate select", () => {
     const cache = prepare("{value, select, female {She} other {They}}")
     expect(cache({ value: "female" })).toEqual("She")
