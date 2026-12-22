@@ -41,6 +41,31 @@ describe("mergeExtractedMessage", () => {
       },
     })
   })
+
+  it("does not repeat a comment shared by several usages of a message", () => {
+    const config = makeConfig(
+      { rootDir, sourceLocale: "en", locales: ["en"] },
+      { skipValidation: true },
+    )
+    const messages = {}
+
+    const usage = (file: string, comment: string): ExtractedMessage => ({
+      id: "shared",
+      message: "Save",
+      comment,
+      origin: [`${rootDir}/src/${file}`, 1],
+    })
+
+    mergeExtractedMessage(usage("a.ts", "Button label"), messages, config)
+    mergeExtractedMessage(usage("b.ts", "Button label"), messages, config)
+    mergeExtractedMessage(usage("c.ts", "Another note"), messages, config)
+
+    expect(messages).toMatchObject({
+      shared: {
+        comments: ["Another note", "Button label"],
+      },
+    })
+  })
 })
 
 describe("extractFromFilesWithWorkerPool", () => {

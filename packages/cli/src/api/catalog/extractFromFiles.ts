@@ -111,9 +111,10 @@ export function mergeExtractedMessage(
   messages[next.id] = {
     ...prev,
     message: prev.message ?? next.message,
-    comments: next.comment
-      ? [...prev.comments, next.comment].sort()
-      : prev.comments,
+    comments:
+      next.comment && !prev.comments.includes(next.comment)
+        ? [...prev.comments, next.comment].sort()
+        : prev.comments,
     origin: mergeOrigins(prev.origin, nextOrigin),
     placeholders: mergePlaceholders(prev.placeholders, next.placeholders),
   }
