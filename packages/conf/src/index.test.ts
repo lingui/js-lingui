@@ -294,6 +294,29 @@ describe("@lingui/conf", () => {
       })
     })
 
+    it("prefers a configured Latin American Spanish catalog", () => {
+      const config = makeConfig({
+        locales: ["es-MX", "es-US", "es-JP", "es-ES", "es-AR", "ES-419", "es"],
+        fallbackLocales: { "es-AR": ["es", "ES-419"] },
+      })
+
+      expect(config.fallbackLocales).toEqual({
+        "es-MX": ["ES-419", "es"],
+        "es-US": ["ES-419", "es"],
+        "es-JP": ["ES-419", "es"],
+        "es-ES": "es",
+        "es-AR": ["es", "ES-419"],
+      })
+    })
+
+    it("only adds configured parents for Spanish in Japan", () => {
+      const withoutRegion = makeConfig({ locales: ["es-JP", "es"] })
+      const { fallbackLocales } = makeConfig({ locales: ["es-JP", "es-419"] })
+
+      expect(withoutRegion.fallbackLocales).toEqual({})
+      expect(fallbackLocales).toEqual({ "es-JP": "es-419" })
+    })
+
     it("if fallbackLocales = false, we dont build the cldr", () => {
       const config = makeConfig({
         locales: ["en-US", "es-MX"],
