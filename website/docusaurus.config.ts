@@ -18,6 +18,13 @@ const config: Config = {
     },
   },
   themes: ["@docusaurus/theme-mermaid"],
+  scripts: [
+    {
+      src: "https://analytics.ahrefs.com/analytics.js",
+      "data-key": "0cNonaTTlbWthDxt4iKy6w",
+      async: true,
+    },
+  ],
   themeConfig: {
     colorMode: {
       disableSwitch: false,
@@ -140,6 +147,12 @@ const config: Config = {
   ],
   plugins: [
     "docusaurus-plugin-sass",
+    // "Open in ChatGPT / Claude" use the per-page Markdown from the llms.txt plugin below.
+    // Four actions keep the menu short enough to open below the button.
+    [
+      "docusaurus-plugin-copy-page-button",
+      { markdownUrl: true, placement: "toc", enabledActions: ["copy", "view", "chatgpt", "claude"] },
+    ],
     [
       "@signalwire/docusaurus-plugin-llms-txt",
       {

@@ -162,3 +162,15 @@ div.theme-code-block {
 .pagination-nav__sublabel {
   display: none;
 }
+
+/* The Copy page plugin puts its button above the table of contents; show it below instead. */
+.theme-doc-toc-desktop {
+  display: flex;
+  flex-direction: column;
+}
+
+#copy-page-button-container {
+  order: 1;
+  align-self: flex-start;
+  margin-top: 1rem;
+}

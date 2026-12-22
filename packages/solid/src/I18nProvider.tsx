@@ -53,7 +53,8 @@ export function useLingui(): I18nContext {
 export function I18nProvider(props: I18nProviderProps): JSXElement {
   const subscription = createMemo(() => {
     const i18n = props.i18n
-    const [revision, setRevision] = createSignal(0)
+    // Lingui can emit "change" while a component or computation is running.
+    const [revision, setRevision] = createSignal(0, { ownedWrite: true })
     if (!isServer) {
       onCleanup(i18n.on("change", () => setRevision((value) => value + 1)))
     }

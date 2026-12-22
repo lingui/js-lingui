@@ -1,7 +1,7 @@
 import { I18n, setupI18n } from "@lingui/core"
 import { render } from "@solidjs/testing-library"
 import type { JSX } from "@solidjs/web"
-import { createMemo, flush } from "solid-js"
+import { createMemo, createRenderEffect, flush } from "solid-js"
 import { I18nProvider, useLingui } from "./I18nProvider"
 
 describe("I18nProvider", () => {
@@ -311,5 +311,35 @@ describe("I18nProvider", () => {
     flush()
 
     expect(getByTestId("msg").textContent).toBe("Hello male from LinguiApp")
+  })
+
+  it("picks up messages loaded while its children render", () => {
+    const i18n = setupI18n({
+      locale: "en",
+      messages: { en: {} },
+    })
+
+    const LoadMessages = () => {
+      createRenderEffect(
+        () => i18n.load("en", { greeting: "Hello World" }),
+        () => {},
+      )
+      return null
+    }
+
+    const Component = () => {
+      const { _ } = useLingui()
+      return <div data-testid="greeting">{_("greeting")}</div>
+    }
+
+    const { getByTestId } = render(() => (
+      <I18nProvider i18n={i18n}>
+        <Component />
+        <LoadMessages />
+      </I18nProvider>
+    ))
+
+    flush()
+    expect(getByTestId("greeting").textContent).toEqual("Hello World")
   })
 })

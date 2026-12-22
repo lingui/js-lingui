@@ -3,11 +3,21 @@ title: i18n with AI
 description: Give AI coding agents accurate, up-to-date Lingui knowledge with Agent Skills, llms.txt context files, and the Context7 MCP server
 ---
 
-AI coding agents and chat tools have become an essential part of the development workflow, and internationalization is no exception. However, most AI models have limited or outdated knowledge of Lingui's APIs and best practices. This page covers the resources available to give your AI tools accurate, up-to-date Lingui knowledge so they can help you ship localized products faster.
+Most AI models have limited or outdated knowledge of Lingui's APIs and best practices. This page covers the resources that give your AI tools accurate, up-to-date Lingui knowledge.
+
+## Set Up Lingui with Your Agent
+
+To add Lingui to a project, paste this prompt into your coding agent:
+
+```text
+Set up Lingui in this project by following https://lingui.dev/setup.md
+```
+
+The agent installs the [Agent Skills](#agent-skills), sets up Lingui for your framework, and checks that a translated string shows in the running app.
 
 ## Agent Skills
 
-[Lingui Agent Skills](https://github.com/lingui/skills) are reusable, procedural knowledge packages for AI coding agents. They provide best practices, common patterns, and troubleshooting guides that agents can follow when working with Lingui - reducing hallucinations and incorrect API usage.
+[Lingui Agent Skills](https://github.com/lingui/skills) give AI coding agents step-by-step guides for setting up Lingui, best practices, and troubleshooting, so they use the current APIs instead of guessing.
 
 ### Installation
 
@@ -19,12 +29,14 @@ The skills follow the [Agent Skills format](https://agentskills.io) and work wit
 npx skills add lingui/skills
 ```
 
-**Claude Code plugin** - all skills load automatically and stay up to date via `/plugin marketplace update`:
+**Claude Code plugin** - all skills load automatically:
 
 ```text
 /plugin marketplace add lingui/skills
 /plugin install lingui@lingui-skills
 ```
+
+To get new skills, turn on auto-update for the `lingui-skills` marketplace in `/plugin`, or run `/plugin update lingui@lingui-skills`.
 
 **Plugins CLI** - auto-detects your installed agent tools and installs through each one's native plugin system:
 
@@ -54,17 +66,17 @@ See the [Lingui Skills](https://github.com/lingui/skills) repository for more de
 
 ## Context Files
 
-Lingui follows the [llms.txt specification](https://llmstxt.org/) and publishes two files optimized for AI consumption: [`llms.txt`](https://lingui.dev/llms.txt), an index of the documentation pages with a short summary of each, and [`llms-full.txt`](https://lingui.dev/llms-full.txt), the full docs content in a single streamlined Markdown file. Both are regenerated with every docs build, and some AI tools auto-discover them if you provide `https://lingui.dev` as a docs source.
+Lingui follows the [llms.txt specification](https://llmstxt.org/) and publishes two files optimized for AI consumption: [`llms.txt`](https://lingui.dev/llms.txt), an index of the documentation pages with a short summary of each, and [`llms-full.txt`](https://lingui.dev/llms-full.txt), the full docs content in a single streamlined Markdown file. Both are regenerated with every docs build.
 
 While these files are easy to parse, `llms-full.txt` is large and uses a lot of tokens when loaded directly into context, and a copy saved into your repository goes stale over time. They are best used as a fallback when the AI tool cannot access the latest documentation in other ways. The [Context7 MCP server](#context7-mcp) searches the same documentation on demand and returns only the relevant parts, making it the preferred option when available.
 
 :::tip
-Every documentation page is also available as plain Markdown: append `.md` to its URL, for example [`https://lingui.dev/ref/macro.md`](https://lingui.dev/ref/macro.md) for the Macros reference. A single page costs a fraction of the tokens of `llms-full.txt`, so when you know which part of the docs the agent needs, give it that URL instead. The links in `llms.txt` already point to these Markdown versions.
+Every documentation page is also available as plain Markdown: append `.md` to its URL, for example [`https://lingui.dev/ref/macro.md`](https://lingui.dev/ref/macro.md) for the Macros reference. A single page costs a fraction of the tokens of `llms-full.txt`, so when you know which part of the docs the agent needs, give it that URL instead. The links in `llms.txt` already point to these Markdown versions, and the **Copy page** button under the table of contents copies the page as Markdown or opens it in ChatGPT or Claude.
 :::
 
 ## Context7 MCP
 
-[Context7](https://context7.com/lingui/js-lingui) is an MCP (Model Context Protocol) server that provides AI tools with real-time access to up-to-date library documentation - including Lingui. Unlike static context files, Context7 indexes the latest docs and lets agents search them on demand, keeping token usage low.
+[Context7](https://context7.com/lingui/js-lingui) is an MCP (Model Context Protocol) server that serves library documentation, including Lingui's, to AI tools. Unlike static context files, it lets agents search the docs on demand and returns only the relevant parts, which keeps token usage low.
 
 ### Usage
 

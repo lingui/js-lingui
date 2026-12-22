@@ -1,6 +1,6 @@
 {
   "name": "@lingui/solid",
-  "version": "6.12.0",
+  "version": "6.13.0",
   "sideEffects": false,
   "description": "SolidJS bindings for Lingui i18n: I18nProvider, Trans and useLingui, with compile-time macros",
   "type": "module",
@@ -83,7 +83,7 @@
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.4",
     "eslint": "^9.39.3",
-    "happy-dom": "^20.0.10",
+    "happy-dom": "^21.0.4",
     "solid-js": "2.0.4",
     "typescript": "catalog:",
     "unbuild": "3.6.1",

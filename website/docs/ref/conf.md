@@ -168,7 +168,7 @@ The locale tags used in the project. The [`extract`](/ref/cli#extract) and [`com
 
 Default value: `{}`
 
-Translations from `fallbackLocales` are used if the translation for the given locale is missing. It uses [CLDR Parent Locales](https://github.com/unicode-cldr/cldr-core/blob/master/supplemental/parentLocales.json) by default, unless you override it with a `false` to use the default message or message ID instead:
+Translations from `fallbackLocales` are used if the translation for the given locale is missing. It uses [CLDR Parent Locales](https://github.com/unicode-org/cldr-json/blob/main/cldr-json/cldr-core/supplemental/parentLocales.json) by default, unless you override it with a `false` to use the default message or message ID instead:
 
 ```json
 {
@@ -200,6 +200,8 @@ it's also possible to configure a `default` fallback locale for all locales:
   }
 }
 ```
+
+`fallbackLocales` is applied while catalogs are compiled; it does not map a locale detected in the browser, for example `es-MX` from `navigator.language`, to a catalog your application ships.
 
 ## sourceLocale
 

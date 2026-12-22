@@ -62,15 +62,22 @@ const createI18nStore = (
   defaultComponent?: I18nDefaultComponent,
 ) => {
   let latestLocale = i18n.locale
+  let latestChangeCount = i18n.changeCount
   let context = getI18nContext(i18n, defaultComponent)
 
   const updateContext = () => {
     latestLocale = i18n.locale
+    latestChangeCount = i18n.changeCount
     context = getI18nContext(i18n, defaultComponent)
   }
 
   const getSnapshot = () => {
-    if (latestLocale !== i18n.locale) {
+    if (
+      // Covers an i18n from another copy of @lingui/core without changeCount.
+      latestLocale !== i18n.locale ||
+      // Catches a change emitted before React subscribes after the first commit.
+      latestChangeCount !== i18n.changeCount
+    ) {
       updateContext()
     }
 

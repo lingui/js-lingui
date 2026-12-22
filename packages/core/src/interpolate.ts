@@ -22,6 +22,9 @@ import { decodeEscapeSequences, ESCAPE_SEQUENCE_REGEX } from "./escapeSequences"
 
 const OCTOTHORPE_PH = "%__lingui_octothorpe__%"
 
+const decodeMessageText = (text: string) =>
+  ESCAPE_SEQUENCE_REGEX.test(text) ? decodeEscapeSequences(text) : text
+
 /**
  * Names handled by `getDefaultFormats`, which can't be used for custom formatters
  */
@@ -143,10 +146,12 @@ export function interpolate(
     }
 
     const formatMessage = (
-      tokens: CompiledMessage | number | undefined,
+      tokens: CompiledMessage | string | number | undefined,
       replaceOctothorpe: boolean = false,
     ) => {
-      if (!Array.isArray(tokens)) return tokens
+      if (!Array.isArray(tokens)) {
+        return isString(tokens) ? decodeMessageText(tokens) : tokens
+      }
 
       return tokens.reduce<string>((message, token) => {
         if (token === "#" && replaceOctothorpe) {
@@ -154,7 +159,7 @@ export function interpolate(
         }
 
         if (isString(token)) {
-          return message + token
+          return message + decodeMessageText(token)
         }
 
         const [name, type, format] = token
@@ -220,9 +225,6 @@ export function interpolate(
     }
 
     const result = formatMessage(translation)
-    if (isString(result) && ESCAPE_SEQUENCE_REGEX.test(result)) {
-      return decodeEscapeSequences(result)
-    }
     if (isString(result)) return result
     return result ? String(result) : ""
   }

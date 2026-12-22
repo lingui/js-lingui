@@ -127,6 +127,7 @@ export class I18n extends EventEmitter<Events> {
   private _formatters: Formatters = {}
   private _missing?: MissingHandler
   private _messageCompiler?: MessageCompiler
+  private _changeCount = 0
 
   constructor(params: I18nProps) {
     super()
@@ -161,6 +162,18 @@ export class I18n extends EventEmitter<Events> {
 
   get variables(): Variables {
     return this._variables
+  }
+
+  /**
+   * Number of "change" events emitted, so a late subscriber can tell it missed one even when the locale is unchanged.
+   */
+  get changeCount(): number {
+    return this._changeCount
+  }
+
+  emit<E extends keyof Events>(event: E, ...args: Parameters<Events[E]>): void {
+    if (event === "change") this._changeCount++
+    super.emit(event, ...args)
   }
 
   setVariable(
@@ -307,14 +320,15 @@ export class I18n extends EventEmitter<Events> {
 
     let message = options?.message
 
-    if (!id) {
-      id = ""
-    }
-
-    if (!isString(id)) {
+    if (id && !isString(id)) {
       values = id.values || values
       message = id.message
       id = id.id
+    }
+
+    // After unpacking, so a descriptor without an id falls back too.
+    if (!id) {
+      id = ""
     }
 
     // Own-property check so an id like "constructor" or "toString" is

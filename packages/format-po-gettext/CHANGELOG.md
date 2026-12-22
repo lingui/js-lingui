@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.13.0](https://github.com/lingui/js-lingui/compare/v6.12.0...v6.13.0) (2026-12-11)
+
+### Bug Fixes
+
+* **format-po-gettext:** don't merge plurals with different contexts ([#2793](https://github.com/lingui/js-lingui/issues/2793)) ([823baf5](https://github.com/lingui/js-lingui/commit/823baf5f01547abb5657c7b7fe2023d0390d4ae2))
+* **format-po-gettext:** keep formatted arguments and nested selects in plural cases ([#2798](https://github.com/lingui/js-lingui/issues/2798)) ([3d073c6](https://github.com/lingui/js-lingui/commit/3d073c6fca995da9b523d327a16b3abf90a1eebb))
+* **format-po-gettext:** only convert messages that are a single plural ([#2808](https://github.com/lingui/js-lingui/issues/2808)) ([b5837b0](https://github.com/lingui/js-lingui/commit/b5837b0ef20b760fbc42cf88d7800d6c3d59c910))
+
 # [6.12.0](https://github.com/lingui/js-lingui/compare/v6.11.0...v6.12.0) (2026-11-03)
 
 **Note:** Version bump only for package @lingui/format-po-gettext

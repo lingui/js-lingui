@@ -1646,7 +1646,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@lingui/detect-locale@workspace:packages/detect-locale"
   dependencies:
-    happy-dom: "npm:^20.9.0"
+    happy-dom: "npm:^21.0.4"
     typescript: "catalog:"
     unbuild: "catalog:"
     vitest: "catalog:"
@@ -1902,7 +1902,7 @@ __metadata:
     eslint: "npm:^9.39.3"
     eslint-plugin-react: "npm:^7.37.5"
     eslint-plugin-react-hooks: "npm:^7.0.1"
-    happy-dom: "npm:^20.9.0"
+    happy-dom: "npm:^21.0.4"
     react: "npm:^18.2.0"
     react-dom: "npm:^18.2.0"
     typescript: "catalog:"
@@ -1942,7 +1942,7 @@ __metadata:
     "@solidjs/vite-plugin": "npm:3.0.1"
     "@solidjs/web": "npm:2.0.4"
     eslint: "npm:^9.39.3"
-    happy-dom: "npm:^20.0.10"
+    happy-dom: "npm:^21.0.4"
     solid-js: "npm:2.0.4"
     typescript: "catalog:"
     unbuild: "npm:3.6.1"
@@ -2023,7 +2023,7 @@ __metadata:
     "@vue/compiler-dom": "npm:^3.5.42"
     "@vue/test-utils": "npm:^2.5.0"
     eslint: "npm:^9.39.3"
-    happy-dom: "npm:^20.0.10"
+    happy-dom: "npm:^21.0.4"
     typescript: "catalog:"
     unbuild: "catalog:"
     vite: "npm:8.3.5"
@@ -3410,9 +3410,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@solidjs/compiler-darwin-arm64@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-darwin-arm64@npm:2.0.5"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
 "@solidjs/compiler-darwin-x64@npm:2.0.3":
   version: 2.0.3
   resolution: "@solidjs/compiler-darwin-x64@npm:2.0.3"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler-darwin-x64@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-darwin-x64@npm:2.0.5"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
@@ -3424,9 +3438,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@solidjs/compiler-linux-arm64-gnu@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-linux-arm64-gnu@npm:2.0.5"
+  conditions: os=linux & cpu=arm64 & libc=glibc
+  languageName: node
+  linkType: hard
+
 "@solidjs/compiler-linux-x64-gnu@npm:2.0.3":
   version: 2.0.3
   resolution: "@solidjs/compiler-linux-x64-gnu@npm:2.0.3"
+  conditions: os=linux & cpu=x64 & libc=glibc
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler-linux-x64-gnu@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-linux-x64-gnu@npm:2.0.5"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
@@ -3442,6 +3470,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@solidjs/compiler-wasm32-wasi@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-wasm32-wasi@npm:2.0.5"
+  dependencies:
+    "@emnapi/core": "npm:1.11.3"
+    "@emnapi/runtime": "npm:1.11.3"
+    "@napi-rs/wasm-runtime": "npm:^1.1.6"
+  checksum: 10/fb747009fb06441422b564bce1ca97b8912c3fbb54e2d363c5501af1a65072a66ed911544961240af433a9903c9ef2de273f961cf4baf59c9fa7b9eef7387dd5
+  languageName: node
+  linkType: hard
+
 "@solidjs/compiler-win32-x64-msvc@npm:2.0.3":
   version: 2.0.3
   resolution: "@solidjs/compiler-win32-x64-msvc@npm:2.0.3"
@@ -3449,7 +3488,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@solidjs/compiler@npm:2.0.3, @solidjs/compiler@npm:^2.0.0":
+"@solidjs/compiler-win32-x64-msvc@npm:2.0.5":
+  version: 2.0.5
+  resolution: "@solidjs/compiler-win32-x64-msvc@npm:2.0.5"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@solidjs/compiler@npm:2.0.3":
   version: 2.0.3
   resolution: "@solidjs/compiler@npm:2.0.3"
   dependencies:
@@ -3476,10 +3522,37 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@solidjs/compiler@npm:^2.0.0":
+  version: 2.0.5
+  resolution: "@solidjs/compiler@npm:2.0.5"
+  dependencies:
+    "@solidjs/compiler-darwin-arm64": "npm:2.0.5"
+    "@solidjs/compiler-darwin-x64": "npm:2.0.5"
+    "@solidjs/compiler-linux-arm64-gnu": "npm:2.0.5"
+    "@solidjs/compiler-linux-x64-gnu": "npm:2.0.5"
+    "@solidjs/compiler-wasm32-wasi": "npm:2.0.5"
+    "@solidjs/compiler-win32-x64-msvc": "npm:2.0.5"
+  dependenciesMeta:
+    "@solidjs/compiler-darwin-arm64":
+      optional: true
+    "@solidjs/compiler-darwin-x64":
+      optional: true
+    "@solidjs/compiler-linux-arm64-gnu":
+      optional: true
+    "@solidjs/compiler-linux-x64-gnu":
+      optional: true
+    "@solidjs/compiler-wasm32-wasi":
+      optional: true
+    "@solidjs/compiler-win32-x64-msvc":
+      optional: true
+  checksum: 10/921e07ebfb812c02e186d3d7856757f8502c4fd6ddfec8d06b8bffc37853453a0a24998d09c5ae525b07bd6c5a2293b488fca7c54035ed03eac00ffee9343339
+  languageName: node
+  linkType: hard
+
 "@solidjs/signals@npm:^2.0.4":
-  version: 2.0.4
-  resolution: "@solidjs/signals@npm:2.0.4"
-  checksum: 10/8a385949d4e8e186e7d87dfcaca643a6a97ea6d0633ecbc1df24b044e2ef7028650b18c5e848ca5efba2dfeffe469eb9356a47d8026d6fb4126cdb18e34c99ef
+  version: 2.0.6
+  resolution: "@solidjs/signals@npm:2.0.6"
+  checksum: 10/83640659e677deed541cc261f5b141d78c2339c66e06124e078bb047595c362400d034a6b04e50ccd9a58b00120736c6fa60653ade9247c42c2236747a231a42
   languageName: node
   linkType: hard
 
@@ -7632,9 +7705,9 @@ __metadata:
   linkType: hard
 
 "flatted@npm:^3.2.9":
-  version: 3.3.2
-  resolution: "flatted@npm:3.3.2"
-  checksum: 10/ac3c159742e01d0e860a861164bcfd35bb567ccbebb8a0dd041e61cf3c64a435b917dd1e7ed1c380c2ebca85735fb16644485ec33665bc6aafc3b316aa1eed44
+  version: 3.4.2
+  resolution: "flatted@npm:3.4.2"
+  checksum: 10/a9e78fe5c2c1fcd98209a015ccee3a6caa953e01729778e83c1fe92e68601a63e1e69cd4e573010ca99eaf585a581b80ccf1018b99283e6cbc2117bcba1e030f
   languageName: node
   linkType: hard
 
@@ -8069,7 +8142,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"happy-dom@npm:^20.0.10, happy-dom@npm:^20.9.0":
+"happy-dom@npm:^20.0.10":
   version: 20.14.6
   resolution: "happy-dom@npm:20.14.6"
   dependencies:
@@ -8081,6 +8154,21 @@ __metadata:
     whatwg-mimetype: "npm:^3.0.0"
     ws: "npm:^8.21.0"
   checksum: 10/d1bc335233067b044e625e969eaadc28a774dda5ca413d919e18d911f3edea44b7eaa286f43cd8992533acd6d469ab1f7467a0e8e7f7cd27d4bf4d45f1f3ab02
+  languageName: node
+  linkType: hard
+
+"happy-dom@npm:^21.0.4":
+  version: 21.0.4
+  resolution: "happy-dom@npm:21.0.4"
+  dependencies:
+    "@types/node": "npm:>=20.0.0"
+    "@types/whatwg-mimetype": "npm:^3.0.2"
+    "@types/ws": "npm:^8.18.1"
+    buffer-image-size: "npm:^0.6.4"
+    entities: "npm:^7.0.1"
+    whatwg-mimetype: "npm:^3.0.0"
+    ws: "npm:^8.21.0"
+  checksum: 10/708a07432283cab0a29a10571b06cf27c0e30a933bf5f7fe948e18f78ce3875127b09fbed9aa7c6c5d23b06f4dad824eb73bc7a0cbe356febf5f66efb36aabce
   languageName: node
   linkType: hard
 
@@ -12938,18 +13026,18 @@ __metadata:
   linkType: hard
 
 "seroval-plugins@npm:^1.8.0":
-  version: 1.8.0
-  resolution: "seroval-plugins@npm:1.8.0"
+  version: 1.9.1
+  resolution: "seroval-plugins@npm:1.9.1"
   peerDependencies:
     seroval: ^1.8.0
-  checksum: 10/d152368b527473fcd74aad74fc38c0ee59683bbd844c80b69b5cd4334ea1472ba6c816803b91350f1ab7917db7667cdcbf285c0281b59f164a7d31169c5338af
+  checksum: 10/3d327ef50a2d0486dc8f9208f656fd5feacef150d00764c4649ef138db1c58b8a67dcec20738c2fa467cf8e1d65acac3a070907c102b1e7690773e7c6d8ca870
   languageName: node
   linkType: hard
 
 "seroval@npm:^1.8.0":
-  version: 1.8.2
-  resolution: "seroval@npm:1.8.2"
-  checksum: 10/a52d8439a7a6bca6e0e5d9df8f71e742515370325fa350aabf1e33df82d858265b704a3cae53e9792913d2173725b6c518dfb0ec161a2003303f87781a937680
+  version: 1.9.5
+  resolution: "seroval@npm:1.9.5"
+  checksum: 10/43ce937d6b3f20e80d4b1b631cf918797a1c2ade07fb984fe0e519862078efff8337c3433df813ee40f4f3ee4b30a1c8a75f49e6ceae82473285c8322f410e79
   languageName: node
   linkType: hard
 

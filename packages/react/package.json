@@ -1,6 +1,6 @@
 {
   "name": "@lingui/react",
-  "version": "6.12.0",
+  "version": "6.13.0",
   "sideEffects": false,
   "description": "React bindings for Lingui i18n: I18nProvider, Trans and useLingui, with compile-time macros and React Server Components support",
   "type": "module",
@@ -82,7 +82,7 @@
     "eslint": "^9.39.3",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
-    "happy-dom": "^20.9.0",
+    "happy-dom": "^21.0.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "typescript": "catalog:",

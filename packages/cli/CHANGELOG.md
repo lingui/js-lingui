@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.13.0](https://github.com/lingui/js-lingui/compare/v6.12.0...v6.13.0) (2026-12-11)
+
+### Bug Fixes
+
+* **cli:** report conflicting default messages from the worker pool instead of crashing ([#2782](https://github.com/lingui/js-lingui/issues/2782)) ([4228f09](https://github.com/lingui/js-lingui/commit/4228f0928af27f99213108e855ed853ebc3f31f9))
+
 # [6.12.0](https://github.com/lingui/js-lingui/compare/v6.11.0...v6.12.0) (2026-11-03)
 
 ### Bug Fixes
