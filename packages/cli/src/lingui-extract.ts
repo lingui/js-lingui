@@ -20,6 +20,7 @@ import {
 import ms from "ms"
 import { Catalog } from "./api/catalog.js"
 import { getPathsForExtractWatcher } from "./api/getPathsForExtractWatcher.js"
+import { createExtractDispatcher } from "./api/createExtractDispatcher.js"
 import { glob } from "node:fs/promises"
 import micromatch from "micromatch"
 
@@ -230,28 +231,10 @@ if (import.meta.main) {
     })
   }
 
-  const changedPaths = new Set<string>()
-  let debounceTimer: NodeJS.Timeout
-  let previousExtract = Promise.resolve(true)
-  const dispatchExtract = (filePath?: string[]) => {
-    // Skip debouncing if not enabled but still chain them so no racing issue
-    // on deleting the tmp folder.
-    if (!options.debounce) {
-      previousExtract = previousExtract.then(() => extract(filePath))
-      return previousExtract
-    }
-
-    filePath?.forEach((path) => changedPaths.add(path))
-
-    // CLear the previous timer if there is any, and schedule the next
-    debounceTimer && clearTimeout(debounceTimer)
-    debounceTimer = setTimeout(async () => {
-      const filePath = [...changedPaths]
-      changedPaths.clear()
-
-      await extract(filePath)
-    }, options.debounce)
-  }
+  const dispatchExtract = createExtractDispatcher({
+    debounce: options.debounce,
+    extract,
+  })
 
   // Check if Watch Mode is enabled
   if (options.watch) {
