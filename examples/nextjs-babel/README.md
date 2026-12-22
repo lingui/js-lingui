@@ -1,6 +1,6 @@
 # Next.js Pages Router + Babel
 
-Example of [Lingui](https://lingui.dev) in a [Next.js](https://nextjs.org/) 16 app that uses the Pages Router and the built-in [internationalized routing](https://nextjs.org/docs/pages/guides/internationalization). Macros are compiled by [`@lingui/babel-plugin-lingui-macro`](https://lingui.dev/ref/babel-plugin-lingui-macro), configured in `.babelrc`.
+Example of [Lingui](https://lingui.dev) in a [Next.js](https://nextjs.org/) 16 app that uses the Pages Router and the built-in [internationalized routing](https://nextjs.org/docs/pages/guides/internationalization). Macros are compiled by [`@lingui/babel-plugin-lingui-macro`](https://lingui.dev/installation#choosing-a-transpiler), configured in `.babelrc`.
 
 Looking for the App Router and React Server Components? See the [`nextjs-swc`](../nextjs-swc) example.
 
