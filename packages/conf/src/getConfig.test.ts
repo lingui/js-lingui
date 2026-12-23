@@ -5,6 +5,7 @@ import { mockConsole } from "@lingui/test-utils"
 describe("getConfig", () => {
   const fixturesPath = path.resolve(__dirname, "fixtures")
   const validPath = path.join(fixturesPath, "valid")
+  const brokenPath = path.join(fixturesPath, "broken")
 
   describe("config file discovery", () => {
     it("should find and load .linguirc config file", () => {
@@ -142,6 +143,30 @@ describe("getConfig", () => {
           "Lingui was unable to find a config!\n",
         )
         expect(console.warn).not.toBeCalled()
+      })
+    })
+
+    it("should throw error if the directory to search in doesn't exist", () => {
+      mockConsole(() => {
+        const exec = () =>
+          getConfig({ cwd: path.join(fixturesPath, "nonexistent") })
+
+        expect(exec).toThrow("No Lingui config found")
+      })
+    })
+
+    it.each([
+      ["found by search", { cwd: brokenPath }],
+      [
+        "passed as configPath",
+        { configPath: path.join(brokenPath, "lingui.config.js") },
+      ],
+    ])("should report why a config %s failed to load", (_, options) => {
+      mockConsole((console) => {
+        expect(() => getConfig(options)).toThrow(
+          "Unable to load Lingui config: Cannot find module './missing-formatter'",
+        )
+        expect(console.error).not.toBeCalled()
       })
     })
   })
