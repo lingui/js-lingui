@@ -834,7 +834,10 @@ msgstr[3] "# dní"
           catalog,
           serializeCtx,
         ) as string
-        const parsedCatalog = duplicateFormatter.parse(pofile, defaultParseCtx)
+        const parsedCatalog = duplicateFormatter.parse(
+          pofile,
+          defaultParseCtx,
+        ) as CatalogType
 
         expect(parsedCatalog).toMatchObject({
           [generateMessageId(changed)]: {
