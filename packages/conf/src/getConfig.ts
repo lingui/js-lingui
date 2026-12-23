@@ -61,8 +61,10 @@ export function getConfig({
       ? configExplorer.load(configPath)
       : configExplorer.search(defaultRootDir)
   } catch (error) {
-    // If lilconfig throws an error (e.g., directory doesn't exist), treat it as no config found
-    result = null
+    throw new Error(
+      `Unable to load Lingui config: ${(error as Error).message}`,
+      { cause: error },
+    )
   }
 
   if (!result) {
