@@ -819,15 +819,70 @@ msgstr[3] "# dní"
         expect(pofile).toContain('msgstr[0] "# Band"')
       })
 
+      it("should keep the message in use when its plural cases have changed", () => {
+        const changed =
+          "{count, plural, one {# book} few {# books} other {# books}}"
+        const catalog: CatalogType = {
+          [generateMessageId(translated)]: {
+            ...translatedMessage,
+            obsolete: true,
+          },
+          [generateMessageId(changed)]: { message: changed, translation: "" },
+        }
+
+        const pofile = duplicateFormatter.serialize(
+          catalog,
+          serializeCtx,
+        ) as string
+        const parsedCatalog = duplicateFormatter.parse(pofile, defaultParseCtx)
+
+        expect(parsedCatalog).toMatchObject({
+          [generateMessageId(changed)]: {
+            message: changed,
+            translation: translatedMessage.translation,
+            obsolete: false,
+          },
+        })
+        expect(
+          duplicateFormatter.serialize(parsedCatalog, serializeCtx),
+        ).toEqual(pofile)
+      })
+
+      it("should take source metadata from the message in use and translator metadata from the translated one", () => {
+        const pofile = duplicateFormatter.serialize(
+          {
+            [generateMessageId(translated)]: {
+              ...translatedMessage,
+              obsolete: true,
+              comments: ["old comment"],
+              origin: [["old.ts", 1]],
+              extra: { translatorComments: ["note"], flags: ["fuzzy"] },
+            },
+            [generateMessageId(untranslated)]: {
+              ...untranslatedMessage,
+              comments: ["new comment"],
+              origin: [["new.ts", 1]],
+            },
+          },
+          serializeCtx,
+        ) as string
+
+        expect(pofile).toContain("#. new comment")
+        expect(pofile).toContain("#: new.ts:1")
+        expect(pofile).not.toContain("old")
+        expect(pofile).toContain("# note")
+        expect(pofile).toContain("#, fuzzy")
+      })
+
       it("should mark the entry as obsolete when none of the messages is in use", () => {
         const pofile = duplicateFormatter.serialize(
           {
-            [generateMessageId(untranslated)]: {
-              ...untranslatedMessage,
-              obsolete: true,
-            },
             [generateMessageId(translated)]: {
               ...translatedMessage,
+              obsolete: true,
+            },
+            [generateMessageId(untranslated)]: {
+              ...untranslatedMessage,
               obsolete: true,
             },
           },

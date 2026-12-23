@@ -323,6 +323,10 @@ function getContextFromComments(
   }
 }
 
+function isTranslated(item: PoItem) {
+  return item.msgstr.some(Boolean)
+}
+
 /**
  * Merges duplicate PO items that have the same msgctxt, msgid and msgid_plural
  * This happens when plural calls have identical strings but different variables
@@ -354,19 +358,35 @@ function mergeDuplicatePluralEntries(
       mergedItems.push(duplicateItems[0])
     } else {
       // Merge duplicate items
-      // Use an already translated item as base, otherwise its translation would be lost
-      const translatedItems = duplicateItems.filter((item) =>
-        item.msgstr.some(Boolean),
-      )
-      const mergedItem =
-        translatedItems.find((item) => !item.obsolete) ??
-        translatedItems[0] ??
-        duplicateItems[0]
+      // Prefer messages which are still in use over the obsolete ones
+      const activeItems = duplicateItems.filter((item) => !item.obsolete)
+      const mergedItem = activeItems[0] ?? duplicateItems[0] // Use first item as base
 
-      const allVariables = duplicateItems.map((item) => {
-        const ctx = getContextFromComments(item.extractedComments, ctxPrefix)
-        return ctx?.pluralizeOn[0] || "count"
-      })
+      // Without a translation of its own, take over the one of another duplicate
+      if (!isTranslated(mergedItem)) {
+        const translatedItem =
+          activeItems.find(isTranslated) ?? duplicateItems.find(isTranslated)
+
+        if (translatedItem) {
+          mergedItem.msgstr = translatedItem.msgstr
+          mergedItem.comments = [
+            ...new Set([...mergedItem.comments, ...translatedItem.comments]),
+          ]
+          mergedItem.flags = { ...mergedItem.flags, ...translatedItem.flags }
+        }
+      }
+
+      const allVariables = [
+        ...new Set(
+          duplicateItems.map((item) => {
+            const ctx = getContextFromComments(
+              item.extractedComments,
+              ctxPrefix,
+            )
+            return ctx?.pluralizeOn[0] || "count"
+          }),
+        ),
+      ]
 
       const ctx = getContextFromComments(
         mergedItem.extractedComments,
@@ -382,9 +402,11 @@ function mergeDuplicatePluralEntries(
       updateContextComment(
         mergedItem,
         serializeContextToComment({
-          icu: ctx.icu
-            ? replaceArgInIcu(ctx.icu, ctx.pluralizeOn[0], "$var")
-            : ctx.icu,
+          // `$var` is only expanded for multiple variables
+          icu:
+            ctx.icu && allVariables.length > 1
+              ? replaceArgInIcu(ctx.icu, ctx.pluralizeOn[0], "$var")
+              : ctx.icu,
           pluralizeOn: allVariables,
         }),
         ctxPrefix,
@@ -392,11 +414,12 @@ function mergeDuplicatePluralEntries(
 
       // Merge references, preserving only unique file paths.
       mergedItem.references = [
-        ...new Set(duplicateItems.flatMap((item) => item.references)),
+        ...new Set(
+          (activeItems.length ? activeItems : duplicateItems).flatMap(
+            (item) => item.references,
+          ),
+        ),
       ]
-
-      // The entry is still in use as long as one of the messages is.
-      mergedItem.obsolete = duplicateItems.every((item) => item.obsolete)
 
       mergedItems.push(mergedItem)
     }
