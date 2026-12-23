@@ -1,7 +1,7 @@
 import { setupI18n } from "@lingui/core"
 import { mockConsole } from "@lingui/test-utils"
 import { fireEvent, render } from "@solidjs/testing-library"
-import { createSignal, type JSXElement } from "solid-js"
+import { createSignal, type Element as JSXElement } from "solid-js"
 import {
   I18nProvider,
   Trans,

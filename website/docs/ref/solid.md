@@ -5,14 +5,14 @@ description: Reference for the Lingui SolidJS API and components
 
 # Solid API Reference
 
-The Lingui Solid API, provided by the `@lingui/solid` package, integrates Lingui's core JavaScript functionality directly into Solid, extending Solid components with the ability to dynamically manage localization.
+The Lingui Solid API, provided by the `@lingui/solid` package, integrates Lingui's core JavaScript functionality directly into Solid, extending Solid components with the ability to dynamically manage localization. This version requires Solid 2; applications using Solid 1 should remain on the previous major version of Lingui.
 
 This API provides Solid-specific components that automatically update the user interface when the active language or interpolated variables change, simplifying translation management and reactivity in the application.
 
 ## Installation
 
 ```bash npm2yarn
-npm install --save @lingui/core @lingui/solid
+npm install --save @lingui/core @lingui/solid solid-js @solidjs/web
 ```
 
 ## `defineConfig`
@@ -74,17 +74,19 @@ You can customize how translations are rendered locally within individual i18n c
 
 | Prop name   | Type                                      | Description                                                   |
 | ----------- | ----------------------------------------- | ------------------------------------------------------------- |
-| `render`    | Function(props) -> `JSXElement` \| `null` | Custom render callback to render translation                  |
+| `render`    | Function(props) -> `Element` \| `null` | Custom render callback to render translation                  |
 | `component` | `Component` \| `null`                     | Solid component to wrap the translation                       |
 | `comment`   | `string`                                  | Comment picked up by extractor to provide translation context |
 
 When using the `render` callback, it accepts an object of type `TransRenderProps` as an argument:
 
 ```ts
+import type { Element } from "solid-js";
+
 type TransRenderProps = {
   id: string;
-  translation: JSXElement;
-  children: JSXElement;
+  translation: Element;
+  children: Element;
   message?: string | null;
 };
 ```
@@ -134,7 +136,7 @@ It ensures that its children are only rendered after a locale has been activated
 | Prop name          | Type                          | Description                                                                    |
 | ------------------ | ----------------------------- | ------------------------------------------------------------------------------ |
 | `i18n`             | `I18n`                        | The `I18n` object instance (usually the one imported from `@lingui/core`)      |
-| `children`         | `JSXElement`                  | Solid children                                                                 |
+| `children`         | `Element`                  | Solid children                                                                 |
 | `defaultComponent` | `Component<TransRenderProps>` | A Solid component within which translation strings will be rendered (optional) |
 
 The `defaultComponent` serves the same purpose as the `component` prop in other i18n components. For a detailed explanation of how translations are rendered, see the [Rendering of Translations](#rendering-translations) section at the beginning of this document.

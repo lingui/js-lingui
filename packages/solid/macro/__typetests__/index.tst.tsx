@@ -1,6 +1,7 @@
-/** @jsxImportSource solid-js */
+/** @jsxImportSource @solidjs/web */
 
-import type { Accessor, JSX } from "solid-js"
+import type { Accessor } from "solid-js"
+import type { JSX } from "@solidjs/web"
 import type { I18n } from "@lingui/core"
 import { ph } from "@lingui/core/macro"
 import { expect, test } from "tstyche"

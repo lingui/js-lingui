@@ -43,6 +43,9 @@ jobs:
       - name: Unit Testing
         run: yarn test:ci
 
+      - name: Solid 2 compatibility
+        run: yarn workspace lingui-solid2-compat test:e2e
+
   babel-8:
     timeout-minutes: 10
     runs-on: ubuntu-latest

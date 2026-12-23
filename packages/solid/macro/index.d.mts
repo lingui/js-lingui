@@ -1,4 +1,4 @@
-import type { JSXElement } from "solid-js"
+import type { Element as JSXElement } from "solid-js"
 import type { TransRenderCallbackOrComponent, I18nContext } from "@lingui/solid"
 import type {
   LabeledExpression,

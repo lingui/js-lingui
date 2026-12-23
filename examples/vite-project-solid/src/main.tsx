@@ -1,4 +1,4 @@
-import { render } from "solid-js/web"
+import { render } from "@solidjs/web"
 import { I18nProvider } from "@lingui/solid"
 import { setupI18n } from "@lingui/core"
 import { App } from "./App"

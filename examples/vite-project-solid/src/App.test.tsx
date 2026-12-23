@@ -67,7 +67,9 @@ describe("App", () => {
 
     const pluralBtn = await screen.findByTestId("plural-button")
 
-    expect(pluralBtn.textContent).toMatchInlineSnapshot(`"0 miesięcy"`)
+    await waitFor(() =>
+      expect(pluralBtn.textContent).toMatchInlineSnapshot(`"0 miesięcy"`),
+    )
 
     await user.click(pluralBtn)
     expect(pluralBtn.textContent).toMatchInlineSnapshot(`"1 miesiąc"`)

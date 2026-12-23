@@ -1,13 +1,8 @@
 import { defineConfig } from "vitest/config"
-import solid from "vite-plugin-solid"
+import solid from "@solidjs/vite-plugin"
 
 export default defineConfig({
-  plugins: [solid({ hot: false })],
-  resolve: {
-    conditions: ["browser", "development"],
-  },
-  test: {
-    environment: "happy-dom",
-    globals: true,
-  },
+  plugins: [solid()],
+  resolve: { conditions: ["browser", "development"] },
+  test: { environment: "happy-dom", globals: true },
 })
