@@ -354,7 +354,14 @@ function mergeDuplicatePluralEntries(
       mergedItems.push(duplicateItems[0])
     } else {
       // Merge duplicate items
-      const mergedItem = duplicateItems[0] // Use first item as base
+      // Use an already translated item as base, otherwise its translation would be lost
+      const translatedItems = duplicateItems.filter((item) =>
+        item.msgstr.some(Boolean),
+      )
+      const mergedItem =
+        translatedItems.find((item) => !item.obsolete) ??
+        translatedItems[0] ??
+        duplicateItems[0]
 
       const allVariables = duplicateItems.map((item) => {
         const ctx = getContextFromComments(item.extractedComments, ctxPrefix)
@@ -376,7 +383,7 @@ function mergeDuplicatePluralEntries(
         mergedItem,
         serializeContextToComment({
           icu: ctx.icu
-            ? replaceArgInIcu(ctx.icu, allVariables[0], "$var")
+            ? replaceArgInIcu(ctx.icu, ctx.pluralizeOn[0], "$var")
             : ctx.icu,
           pluralizeOn: allVariables,
         }),
@@ -387,6 +394,9 @@ function mergeDuplicatePluralEntries(
       mergedItem.references = [
         ...new Set(duplicateItems.flatMap((item) => item.references)),
       ]
+
+      // The entry is still in use as long as one of the messages is.
+      mergedItem.obsolete = duplicateItems.every((item) => item.obsolete)
 
       mergedItems.push(mergedItem)
     }
