@@ -753,6 +753,149 @@ msgstr[3] "# dní"
       expect(pofile).toMatchSnapshot()
     })
 
+    describe("when only some of the merged entries are translated", () => {
+      const translated = "{count, plural, one {# book} other {# books}}"
+      const untranslated = "{total, plural, one {# book} other {# books}}"
+      const serializeCtx = { ...defaultSerializeCtx, locale: "de" }
+
+      const translatedMessage = {
+        message: translated,
+        translation: "{count, plural, one {# Buch} other {# Bücher}}",
+      }
+      const untranslatedMessage = { message: untranslated, translation: "" }
+
+      it("should keep the translation regardless of the order", () => {
+        const pofile = duplicateFormatter.serialize(
+          {
+            [generateMessageId(untranslated)]: untranslatedMessage,
+            [generateMessageId(translated)]: translatedMessage,
+          },
+          serializeCtx,
+        ) as string
+
+        const catalog = duplicateFormatter.parse(pofile, defaultParseCtx)
+
+        expect(catalog).toMatchObject({
+          [generateMessageId(translated)]: translatedMessage,
+          [generateMessageId(untranslated)]: {
+            message: untranslated,
+            translation: "{total, plural, one {# Buch} other {# Bücher}}",
+          },
+        })
+      })
+
+      it("should not mark the entry as obsolete while one of the messages is in use", () => {
+        const pofile = duplicateFormatter.serialize(
+          {
+            [generateMessageId(translated)]: {
+              ...translatedMessage,
+              obsolete: true,
+            },
+            [generateMessageId(untranslated)]: untranslatedMessage,
+          },
+          serializeCtx,
+        ) as string
+
+        expect(pofile).not.toContain("#~")
+        expect(pofile).toContain('msgstr[0] "# Buch"')
+      })
+
+      it("should prefer the translation of a message in use over an obsolete one", () => {
+        const pofile = duplicateFormatter.serialize(
+          {
+            [generateMessageId(translated)]: {
+              ...translatedMessage,
+              obsolete: true,
+            },
+            [generateMessageId(untranslated)]: {
+              message: untranslated,
+              translation: "{total, plural, one {# Band} other {# Bände}}",
+            },
+          },
+          serializeCtx,
+        ) as string
+
+        expect(pofile).not.toContain("#~")
+        expect(pofile).toContain('msgstr[0] "# Band"')
+      })
+
+      it("should keep the message in use when its plural cases have changed", () => {
+        const changed =
+          "{count, plural, one {# book} few {# books} other {# books}}"
+        const catalog: CatalogType = {
+          [generateMessageId(translated)]: {
+            ...translatedMessage,
+            obsolete: true,
+          },
+          [generateMessageId(changed)]: { message: changed, translation: "" },
+        }
+
+        const pofile = duplicateFormatter.serialize(
+          catalog,
+          serializeCtx,
+        ) as string
+        const parsedCatalog = duplicateFormatter.parse(
+          pofile,
+          defaultParseCtx,
+        ) as CatalogType
+
+        expect(parsedCatalog).toMatchObject({
+          [generateMessageId(changed)]: {
+            message: changed,
+            translation: translatedMessage.translation,
+            obsolete: false,
+          },
+        })
+        expect(
+          duplicateFormatter.serialize(parsedCatalog, serializeCtx),
+        ).toEqual(pofile)
+      })
+
+      it("should take source metadata from the message in use and translator metadata from the translated one", () => {
+        const pofile = duplicateFormatter.serialize(
+          {
+            [generateMessageId(translated)]: {
+              ...translatedMessage,
+              obsolete: true,
+              comments: ["old comment"],
+              origin: [["old.ts", 1]],
+              extra: { translatorComments: ["note"], flags: ["fuzzy"] },
+            },
+            [generateMessageId(untranslated)]: {
+              ...untranslatedMessage,
+              comments: ["new comment"],
+              origin: [["new.ts", 1]],
+            },
+          },
+          serializeCtx,
+        ) as string
+
+        expect(pofile).toContain("#. new comment")
+        expect(pofile).toContain("#: new.ts:1")
+        expect(pofile).not.toContain("old")
+        expect(pofile).toContain("# note")
+        expect(pofile).toContain("#, fuzzy")
+      })
+
+      it("should mark the entry as obsolete when none of the messages is in use", () => {
+        const pofile = duplicateFormatter.serialize(
+          {
+            [generateMessageId(translated)]: {
+              ...translatedMessage,
+              obsolete: true,
+            },
+            [generateMessageId(untranslated)]: {
+              ...untranslatedMessage,
+              obsolete: true,
+            },
+          },
+          serializeCtx,
+        ) as string
+
+        expect(pofile).toContain('#~ msgstr[0] "# Buch"')
+      })
+    })
+
     it("should not add comment if there is only one entry", () => {
       const catalog = createCatalog([
         "{count, plural, one {one book} other {many books}}",
