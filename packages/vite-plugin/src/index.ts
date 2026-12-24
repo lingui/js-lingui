@@ -16,6 +16,15 @@ import type { Plugin } from "vite"
 import { linguiTransformerBabelPreset } from "./linguiTransformerPreset"
 import { buildMacroFilterRe } from "./buildMacroFilterRe"
 import type { LinguiMacroOptions, TransformOptions } from "@lingui/native-tools"
+import {
+  createChunkSplitPlugin,
+  createChunkSplitPluginInternal,
+  type LinguiChunkSplitOptions,
+  type ChunkSplitStrategy,
+  type ChunkGroupContext,
+  type ChunkMessageCatalogs,
+  type ChunkSplitPluginAPI,
+} from "./chunkSplitPlugin"
 
 const fileRegex = /(\.po|\?lingui)$/
 
@@ -52,12 +61,19 @@ export type LinguiPluginOpts = {
         macro?: Partial<LinguiMacroOptions>
         parser: TransformOptions["parser"]
       }>
+
+  /**
+   * Opt-in automatic per-chunk catalog splitting.
+   * Pass `true` for default options (`strategy: "dynamic-import"`) or a configuration object.
+   */
+  splitByChunk?: boolean | LinguiChunkSplitOptions
 }
 
 export function lingui({
   failOnMissing,
   failOnCompileError,
   macroTransform,
+  splitByChunk,
   ...linguiConfigOpts
 }: LinguiPluginOpts = {}): Plugin[] {
   let config: LinguiConfigNormalized
@@ -282,8 +298,36 @@ Please check that catalogs.path is filled properly.\n`,
     },
   })
 
+  if (splitByChunk) {
+    const chunkOpts = typeof splitByChunk === "object" ? splitByChunk : {}
+    plugins.push(
+      createChunkSplitPluginInternal(
+        {
+          ...(linguiConfigOpts.cwd ? { cwd: linguiConfigOpts.cwd } : {}),
+          ...(linguiConfigOpts.configPath
+            ? { configPath: linguiConfigOpts.configPath }
+            : {}),
+          ...(linguiConfigOpts.skipValidation !== undefined
+            ? { skipValidation: linguiConfigOpts.skipValidation }
+            : {}),
+          failOnCompileError,
+          failOnMissing,
+          ...chunkOpts,
+        },
+        () => config,
+      ),
+    )
+  }
+
   return plugins
 }
 
 export default lingui
-export { linguiTransformerBabelPreset }
+export { linguiTransformerBabelPreset, createChunkSplitPlugin }
+export type {
+  LinguiChunkSplitOptions,
+  ChunkSplitStrategy,
+  ChunkGroupContext,
+  ChunkMessageCatalogs,
+  ChunkSplitPluginAPI,
+}
