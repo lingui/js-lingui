@@ -54,6 +54,7 @@ Here are some of them:
 - [Rove.me](https://rove.me)
 - [Gamma](https://gamma.app)
 - [docket](https://docket.rocks)
+- [Moot](https://moot.fyi/)
 
 :::tip
 Do you use Lingui in production or for hobby project? Please [let us know](https://github.com/lingui/js-lingui/discussions/1404) or [send a PR](https://github.com/lingui/js-lingui/pulls) to list your project here.
