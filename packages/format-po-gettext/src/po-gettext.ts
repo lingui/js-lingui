@@ -45,12 +45,37 @@ function stringifyICUCase(icuCase: SelectCase): string {
   return stringifyICUTokens(icuCase.tokens)
 }
 
+// An apostrophe is literal in ICU unless it is followed by another apostrophe or by syntax. At the end of the
+// text it has to be doubled as well, because the next character is the syntax of the surrounding message.
+function escapeApostrophes(text: string): string {
+  return text.replace(/'{2,}|'$/g, "$&$&")
+}
+
+// The parser unescapes literal text, so quote it again where it would be read as ICU syntax.
+function escapeICUText(text: string): string {
+  // Quote everything between the first and the last syntax character. The parser doesn't close a quote before
+  // another apostrophe, and extends a quote with a single character (`'{'`) up to the next apostrophe in the
+  // message, so the characters that follow are quoted too in these cases.
+  const syntax = /[{}#](?:[^]*[{}#]|[^'])?(?:'+[^'])*/.exec(text)
+
+  if (!syntax) {
+    return escapeApostrophes(text)
+  }
+
+  const [quoted] = syntax
+  return (
+    escapeApostrophes(text.slice(0, syntax.index)) +
+    `'${quoted.replace(/'/g, "''")}'` +
+    escapeApostrophes(text.slice(syntax.index + quoted.length))
+  )
+}
+
 function stringifyICUTokens(tokens: ICUToken[]): string {
   return tokens
     .map((token) => {
       switch (token.type) {
         case "content":
-          return token.value
+          return escapeICUText(token.value)
         case "octothorpe":
           return "#"
         case "argument":
