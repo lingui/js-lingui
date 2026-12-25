@@ -26,7 +26,7 @@ export async function remoteActive(locale: string) {
 ```ts
 import { i18n } from "@lingui/core"
 import { remoteLoader } from "@lingui/remote-loader"
-import { messages: fallbackMessages } from "./local-messages-to-fallbac/"
+import { messages as fallbackMessages } from "./local-messages-to-fallback/"
 
 export async function remoteActive(locale: string) {
   const remoteMessages = await fetch(`https://some-api/${locale}/messages`)
