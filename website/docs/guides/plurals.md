@@ -62,6 +62,14 @@ This is then translated by our Czech translator as:
 {numBooks, plural, one {# kniha} few {# knihy} many {# knihy} other {# knih}}
 ```
 
+Arabic uses all six categories. The same message translated into Arabic looks like this:
+
+```icu-message-format
+{numBooks, plural, zero {لا كتب} one {كتاب واحد} two {كتابان} few {# كتب} many {# كتابًا} other {# كتاب}}
+```
+
+The category is chosen from the number, not from the wording: `zero` for 0, `one` for 1, `two` for 2, `few` when the number modulo 100 is 3–10 (for example 3 or 103), `many` when it is 11–99 (for example 11 or 111), and `other` otherwise (for example 100 or 102). Note that the `zero`, `one`, and `two` forms above do not need `#`, because the Arabic wording already expresses the amount.
+
 :::tip Important
 The important thing is that _we don't have to change our code to support languages with different plural rules_.
 :::
