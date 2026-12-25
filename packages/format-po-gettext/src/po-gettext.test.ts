@@ -4,6 +4,7 @@ import path from "path"
 
 import { CatalogFormatter, CatalogType } from "@lingui/conf"
 import { formatter as createFormat } from "./po-gettext"
+import { compileMessageOrThrow } from "@lingui/message-utils/compileMessage"
 import { generateMessageId } from "@lingui/message-utils/generateMessageId"
 
 const defaultParseCtx: Parameters<CatalogFormatter["parse"]>[1] = {
@@ -251,6 +252,55 @@ msgstr "active"
       )
     })
   })
+
+  it.each([
+    [
+      "trailing apostrophe",
+      "{count, plural, one {# post of the user''} other {# posts of the users''}}",
+      "# post of the user''",
+    ],
+    [
+      "apostrophe before a placeholder",
+      "{count, plural, one {''{name}'' has # item} other {''{name}'' has # items}}",
+      "''{name}' has # item",
+    ],
+    [
+      "quoted braces",
+      "{count, plural, one {Use '{name}' in # item} other {Use '{name}' in # items}}",
+      "Use '{name}' in # item",
+    ],
+    [
+      "quoted octothorpe",
+      "{count, plural, one {Channel '#general' has # item} other {Channel '#general' has # items}}",
+      "Channel '#g'eneral has # item",
+    ],
+    [
+      "quoted brace and an apostrophe",
+      "{count, plural, one {'{ it''s' # item} other {'{ they''re' # items}}",
+      "'{ 'it's # item",
+    ],
+    [
+      "apostrophe inside a word",
+      "{count, plural, one {It's # item} other {They''re # items}}",
+      "It's # item",
+    ],
+  ])(
+    "should keep the meaning of quoted text in plural cases (%s)",
+    (_, message, msgid) => {
+      const id = generateMessageId(message)
+
+      const pofile = format.serialize(
+        { [id]: { message, translation: message } },
+        defaultSerializeCtx,
+      ) as string
+      const parsed = format.parse(pofile, defaultParseCtx) as CatalogType
+
+      expect(pofile).toContain(`msgid "${msgid}"`)
+      expect(compileMessageOrThrow(parsed[id]!.translation!)).toEqual(
+        compileMessageOrThrow(message),
+      )
+    },
+  )
 
   it("should keep messages that are not a single plural as raw ICU", () => {
     const format = createFormat({ disableSelectWarning: true })
