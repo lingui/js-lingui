@@ -430,6 +430,28 @@ msgstr[2] "{count} jours"
     `)
   })
 
+  it.each(["pt-PT", "pt-pt", "PT_PT"])(
+    "keeps both Portuguese translations for Language: %s",
+    async (language) => {
+      const po = `msgid ""
+msgstr ""
+"Language: ${language}\\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\\n"
+
+#. js-lingui:pluralize_on=count
+msgid "# book"
+msgid_plural "# books"
+msgstr[0] "# livro"
+msgstr[1] "# livros"
+`
+      const parsed = await format.parse(po, defaultParseCtx)
+
+      expect(Object.values(parsed)[0].translation).toBe(
+        "{count, plural, one {# livro} other {# livros}}",
+      )
+    },
+  )
+
   describe("untranslated plurals", () => {
     const message = "{count, plural, one {# book} other {# books}}"
     const id = generateMessageId(message)

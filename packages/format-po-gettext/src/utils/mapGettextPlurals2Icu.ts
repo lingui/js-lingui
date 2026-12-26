@@ -22,16 +22,17 @@ const typedGettextPlurals = gettextPlurals as unknown as Record<
  * @param lang
  */
 export function getLanguageDef(lang: string) {
-  lang = lang.replace("-", "_")
+  const [language, region] = lang.split(/[-_]/)
+  const base = language.toLowerCase()
 
-  if (typedGettextPlurals[lang]) {
-    return typedGettextPlurals[lang]
+  // The CLDR table uses keys such as pt_PT. Look up the regional rules
+  // before falling back to the base language, regardless of the header's case.
+  if (region) {
+    const regional = typedGettextPlurals[`${base}_${region.toUpperCase()}`]
+    if (regional) return regional
   }
 
-  // If no direct match locale found, eq `pt_PT`, try to match `pt` only.
-  const [correctLang] = lang.split(/[-_]/g)
-
-  return typedGettextPlurals[correctLang!]
+  return typedGettextPlurals[base]
 }
 
 /**
