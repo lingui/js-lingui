@@ -83,6 +83,36 @@ describe("csv format", () => {
     })
   })
 
+  it.each([
+    ["choices", "Small; Medium; Large"],
+    ["menu", "Home | Settings | Help"],
+    ["columns", "Name\tQuantity\tPrice"],
+    ["leading", ";;Yes, continue"],
+    ["status", 'Paid, "Pending"; Cancelled; Refunded'],
+    ["draft|review|done", ""],
+  ])("reads back alternate delimiters in %s", async (id, translation) => {
+    const csv = await format.serialize({ [id]: { translation } }, {} as any)
+    expect(format.parse(csv, {} as any)).toEqual({
+      [id]: { translation, obsolete: false, message: null, origin: [] },
+    })
+  })
+
+  it("still reads semicolon-delimited spreadsheets", async () => {
+    const csv = '\uFEFFfirst;"One, two"\r\nempty;\r\n'
+    const catalog = await format.parse(csv, {} as any)
+    expect(catalog.first.translation).toBe("One, two")
+    expect(catalog.empty.translation).toBe("")
+  })
+
+  it.each([
+    ["greeting", "greeting;Hi, there;note"],
+    ["greeting,v2", "greeting,v2;Hi, there;note;context"],
+  ])("keeps extra spreadsheet columns separate for %s", (id, csv) => {
+    expect(format.parse(csv, {} as any)).toMatchObject({
+      [id]: { translation: "Hi, there" },
+    })
+  })
+
   it("should throw on malformed csv", () => {
     expect(() =>
       format.parse('static,"Static message\nother,Other', {} as any),
