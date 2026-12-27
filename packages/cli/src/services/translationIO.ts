@@ -96,7 +96,8 @@ export async function init(
     segments[targetLocale] = []
   })
 
-  // Create segments from source locale PO items
+  // Create segments from source locale PO items, each with the translation of
+  // the same message from the target locale PO items
   for (const { messagesByLocale } of extractionResult) {
     const messages = messagesByLocale[sourceLocale]!
 
@@ -104,22 +105,11 @@ export async function init(
       if (entry.obsolete) return
 
       targetLocales.forEach((targetLocale) => {
-        segments[targetLocale]!.push(createSegmentFromLinguiItem(key, entry))
+        const segment = createSegmentFromLinguiItem(key, entry)
+        segment.target = messagesByLocale[targetLocale]![key]?.translation
+        segments[targetLocale]!.push(segment)
       })
     })
-  }
-
-  // Add translations to segments from target locale PO items
-  for (const { messagesByLocale } of extractionResult) {
-    for (const targetLocale of targetLocales) {
-      const messages = messagesByLocale[targetLocale]!
-
-      Object.entries(messages)
-        .filter(([, entry]) => !entry.obsolete)
-        .forEach(([, entry], index) => {
-          segments[targetLocale]![index]!.target = entry.translation
-        })
-    }
   }
 
   const { data, error } = await tioInit(
