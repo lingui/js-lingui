@@ -56,5 +56,17 @@ macroTester({
         });
       `,
     },
+    {
+      name: "Numbers and `offset` are plain cases of select",
+      code: `
+        import { select } from '@lingui/core/macro'
+        select(status, {
+          0: 'Draft',
+          1: 'Published',
+          offset: 'Offset',
+          other: 'Unknown'
+        });
+      `,
+    },
   ],
 })

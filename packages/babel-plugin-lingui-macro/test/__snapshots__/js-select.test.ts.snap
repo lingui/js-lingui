@@ -59,6 +59,32 @@ _i18n._(
 
 `;
 
+exports[`Numbers and \`offset\` are plain cases of select 1`] = `
+import { select } from "@lingui/core/macro";
+select(status, {
+  0: "Draft",
+  1: "Published",
+  offset: "Offset",
+  other: "Unknown",
+});
+
+↓ ↓ ↓ ↓ ↓ ↓
+
+import { i18n as _i18n } from "@lingui/core";
+_i18n._(
+  /** i18n */
+  {
+    id: "oAuADQ",
+    message:
+      "{status, select, 0 {Draft} 1 {Published} offset {Offset} other {Unknown}}",
+    values: {
+      status: status,
+    },
+  },
+);
+
+`;
+
 exports[`Support msg tagged template as option value in select 1`] = `
 import { select, msg } from "@lingui/core/macro";
 select(gender, {

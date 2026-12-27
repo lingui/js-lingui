@@ -145,9 +145,11 @@ function buildChoiceMarker(
       continue
     }
 
-    const formatKey = /^\d+$/.test(key)
-      ? `=${key}`
-      : key.replace(ESCAPED_META_OPTION_RE, "$1")
+    // `=1` is an exact match of a plural, `select` compares with the plain key
+    const formatKey =
+      format !== "select" && /^\d+$/.test(key)
+        ? `=${key}`
+        : key.replace(ESCAPED_META_OPTION_RE, "$1")
 
     if (isMacroMarker(optValue)) {
       const nestedName = optValue.labeledName

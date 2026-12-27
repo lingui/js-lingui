@@ -68,5 +68,19 @@ macroTester({
       `,
       shouldThrow: true,
     },
+    {
+      name: "Numbers and `offset` are plain cases of Select",
+      code: `
+        import { Select } from '@lingui/react/macro';
+        <Select
+          value={status}
+          _0="Draft"
+          _1="Published"
+          _step_2="Second step"
+          _offset="Offset"
+          other="Unknown"
+        />;
+      `,
+    },
   ],
 })
