@@ -1,3 +1,4 @@
+import { parse, type Token } from "@messageformat/parser"
 import pseudolocale from "pseudolocale"
 import type { PseudoLocaleOptions } from "@lingui/conf"
 
@@ -12,38 +13,48 @@ const delimiter = "%&&&%"
 const HTMLRegex =
   /<\/?[a-zA-Z0-9_](?:[\w.-]*\w)?((\s+\w+(\s*=\s*(?:".*?"|'.*?'|[^'">\s]+))?)+\s*|\s*)\/?>/g
 
-/**
- * Regex should match js-lingui Plurals, Select and SelectOrdinal  components
- * Example:
- * Plurals https://regex101.com/r/VUJXg0/1
- * SelectOrdinal https://regex101.com/r/T7hSLU/2
- * Select https://regex101.com/r/9JnqB9/1
- */
-const MacroRegex =
-  /({\w*,\s*(plural|selectordinal|select),(.|\n)*?{)|(}\s*\w*\s*{)/gi
+type Range = [start: number, end: number]
 
 /**
- * Regex should match js-lingui variables
- * Example: https://regex101.com/r/dw1QHb/2
+ * Ranges of a parsed ICU message that hold text, as opposed to arguments,
+ * formats and the names of plural and select cases.
  */
-const VariableRegex = /({\s*[a-zA-Z_$][a-zA-Z_$0-9]*\s*})/g
-
-function addDelimitersHTMLTags(message: string) {
-  return message.replace(HTMLRegex, (matchedString) => {
-    return `${delimiter}${matchedString}${delimiter}`
+function getTextRanges(tokens: Token[]): Range[] {
+  return tokens.flatMap((token) => {
+    if (token.type === "content") {
+      const { offset, text } = token.ctx
+      return [[offset, offset + text.length]]
+    }
+    return "cases" in token
+      ? token.cases.flatMap((item) => getTextRanges(item.tokens))
+      : []
   })
 }
 
-function addDelimitersMacro(message: string) {
-  return message.replace(MacroRegex, (matchedString) => {
-    return `${delimiter}${matchedString}${delimiter}`
-  })
-}
+/**
+ * Put delimiters around everything that is not a text: ICU syntax and HTML tags.
+ */
+function addDelimiters(message: string, textRanges: Range[]) {
+  const isText = new Array<boolean>(message.length).fill(false)
 
-function addDelimitersVariables(message: string) {
-  return message.replace(VariableRegex, (matchedString) => {
-    return `${delimiter}${matchedString}${delimiter}`
-  })
+  for (const [start, end] of textRanges) {
+    isText.fill(true, start, end)
+  }
+  for (const match of message.matchAll(HTMLRegex)) {
+    isText.fill(false, match.index, match.index + match[0].length)
+  }
+
+  let result = ""
+  let wasText = true
+  for (let i = 0; i < message.length; i++) {
+    if (isText[i] !== wasText) {
+      result += delimiter
+      wasText = isText[i]!
+    }
+    result += message[i]
+  }
+
+  return wasText ? result : result + delimiter
 }
 
 function removeDelimiters(message: string) {
@@ -51,15 +62,20 @@ function removeDelimiters(message: string) {
 }
 
 export default function (message: string, options: PseudoLocaleOptions = {}) {
-  message = addDelimitersHTMLTags(message)
-  message = addDelimitersMacro(message)
-  message = addDelimitersVariables(message)
-  message = pseudolocale(message, {
-    prepend: "",
-    append: "",
-    ...options,
-    delimiter,
-  })
+  let tokens: Token[]
+  try {
+    tokens = parse(message)
+  } catch {
+    // The compiler reports the syntax error, with the message as it was written
+    return message
+  }
 
-  return removeDelimiters(message)
+  return removeDelimiters(
+    pseudolocale(addDelimiters(message, getTextRanges(tokens)), {
+      prepend: "",
+      append: "",
+      ...options,
+      delimiter,
+    }),
+  )
 }
