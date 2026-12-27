@@ -102,14 +102,49 @@ describe("PseudoLocalization", () => {
     expect(pseudoLocalize("replace { count }")).toEqual("ŕēƥĺàćē { count }")
   })
 
-  it("multiple plurals pseudolocalize gives wrong ICU message", () => {
+  it("should pseudolocalize several plurals in one message", () => {
     expect(
       pseudoLocalize(
         "{bcount, plural, one {boy} other {# boys}} {gcount, plural, one {girl} other {# girls}}",
       ),
-    ).not.toEqual(
+    ).toEqual(
       "{bcount, plural, one {ƀōŷ} other {# ƀōŷś}} {gcount, plural, one {ĝĩŕĺ} other {# ĝĩŕĺś}}",
     )
+  })
+
+  it.each([
+    ["Price {price, number, usd}", "Ƥŕĩćē {price, number, usd}"],
+    ["On {d, date} at {t, time, short}", "Ōń {d, date} àţ {t, time, short}"],
+    ["On {d, date, ::yyyyMMMd}", "Ōń {d, date, ::yyyyMMMd}"],
+    ["Bio: {bio, truncate, some param}", "ßĩō: {bio, truncate, some param}"],
+  ])("should not pseudolocalize the format of an argument: %s", (from, to) => {
+    expect(pseudoLocalize(from)).toEqual(to)
+  })
+
+  it("should pseudolocalize nested plurals and selects", () => {
+    expect(
+      pseudoLocalize(
+        "{n , plural, one {{pet, select, cat {# cat} other {# pet}}} other {{price, number} pets}} left",
+      ),
+    ).toEqual(
+      "{n , plural, one {{pet, select, cat {# ćàţ} other {# ƥēţ}}} other {{price, number} ƥēţś}} ĺēƒţ",
+    )
+  })
+
+  it("should pseudolocalize quoted text and keep the quotes", () => {
+    expect(pseudoLocalize("It's '{name}' for {name}")).toEqual(
+      "Ĩţ'ś '{ńàḿē}' ƒōŕ {name}",
+    )
+  })
+
+  it("should not change a tag with an argument in it", () => {
+    expect(pseudoLocalize('<a title="{title}">{label} link</a>')).toEqual(
+      '<a title="{title}">{label} ĺĩńķ</a>',
+    )
+  })
+
+  it("should return a message with a syntax error as it is", () => {
+    expect(pseudoLocalize("Hello {name")).toEqual("Hello {name")
   })
 
   describe("options", () => {
