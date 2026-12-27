@@ -2,6 +2,7 @@ import fs from "fs"
 import path from "path"
 
 import { CatalogFormatter, CatalogType } from "@lingui/conf"
+import { generateMessageId } from "@lingui/message-utils/generateMessageId"
 import { formatter as createFormatter, parsePoFile, POCatalogExtra } from "./po"
 
 const defaultParseCtx: Parameters<CatalogFormatter["parse"]>[1] = {
@@ -1140,6 +1141,29 @@ msgstr ""
 
       const actual = format.serialize(catalog, defaultSerializeCtx)
       expect(actual).toMatchSnapshot()
+    })
+
+    it("should keep comments that start with the word placeholder", () => {
+      const format = createFormatter()
+
+      const catalog: CatalogType = {
+        [generateMessageId("Your name, {0}")]: {
+          message: "Your name, {0}",
+          translation: "",
+          comments: [
+            "placeholder of the name field",
+            // written by the previous extract
+            "placeholder {0}: oldTitle",
+          ],
+          placeholders: { "0": ["title"] },
+        },
+      }
+
+      expect(format.serialize(catalog, defaultSerializeCtx)).toContain(
+        `#. placeholder of the name field
+#. placeholder {0}: title
+msgid "Your name, {0}"`,
+      )
     })
 
     it("Should not print placeholders if printPlaceholdersInComments = false", () => {

@@ -297,6 +297,9 @@ export function parsePoFile(content: string): PoFile {
 const EXPLICIT_ID_FLAG = "js-lingui-explicit-id"
 const GENERATED_ID_FLAG = "js-lingui-generated-id"
 
+// Comments written by `printPlaceholdersInComments`, e.g. `placeholder {0}: name`
+const PLACEHOLDER_COMMENT_RE = /^placeholder \{[^}]+\}:/
+
 const serialize = (
   catalog: CatalogType,
   options: PoFormatterOptions,
@@ -350,7 +353,7 @@ const serialize = (
 
     if (options.printPlaceholdersInComments !== false && message.placeholders) {
       item.extractedComments = item.extractedComments.filter(
-        (comment) => !comment.startsWith("placeholder "),
+        (comment) => !PLACEHOLDER_COMMENT_RE.test(comment),
       )
 
       const limit =
