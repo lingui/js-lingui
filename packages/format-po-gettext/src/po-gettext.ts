@@ -86,6 +86,32 @@ function isSinglePlural(icuMessage: string) {
   }
 }
 
+// Gettext plural forms are the plural categories of a locale, so they have
+// nowhere to put an exact match (`=0`) or an `offset`. Writing the cases to
+// `msgstr[n]` by position would shift them onto the wrong categories.
+function hasExactMatchOrOffset(ast: Select) {
+  return (
+    ast.pluralOffset != null ||
+    ast.cases.some((icuCase) => icuCase.key.startsWith("="))
+  )
+}
+
+function translationHasExactMatchOrOffset(translation: string | undefined) {
+  if (!translation) {
+    return false
+  }
+  try {
+    const tokens = parseIcu(translation)
+    return (
+      tokens.length === 1 &&
+      tokens[0].type === "plural" &&
+      hasExactMatchOrOffset(tokens[0] as Select)
+    )
+  } catch {
+    return false
+  }
+}
+
 // Prefix that is used to identify context information used by this module in PO's "extracted comments".
 const DEFAULT_CTX_PREFIX = "js-lingui:"
 
@@ -112,6 +138,19 @@ function serializePlurals(
   if (ICU_PLURAL_REGEX.test(_simplifiedMessage) && isSinglePlural(icuMessage)) {
     try {
       const messageAst = parseIcu(icuMessage)[0] as Select
+
+      if (
+        hasExactMatchOrOffset(messageAst) ||
+        translationHasExactMatchOrOffset(message.translation)
+      ) {
+        console.warn(
+          `Plural exact matches (such as "=0") and offsets cannot be expressed with gettext plurals. ` +
+            `Item with key "%s" will be included in the catalog as raw ICU message.`,
+          id,
+        )
+        item.msgstr = message.translation ? [message.translation] : []
+        return item
+      }
 
       // Check if any of the plural cases contain plurals themselves.
       if (
