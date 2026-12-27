@@ -313,14 +313,14 @@ if (import.meta.main) {
     configPath: options.config,
   })
 
-  const result = command(config, {
+  command(config, {
     verbose: options.verbose || false,
     template: options.template,
     locales: options.locale?.split(","),
     overwrite: options.overwrite,
     clean: options.clean,
     workersOptions: resolveWorkersOptions(options),
-  }).then(() => {
+  }).then((result) => {
     if (!result) process.exit(1)
   })
 }
