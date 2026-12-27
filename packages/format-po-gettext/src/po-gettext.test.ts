@@ -286,6 +286,56 @@ msgstr "active"
     )
   })
 
+  it("should keep plurals with exact matches or an offset as raw ICU", () => {
+    const exactMatchMessage =
+      "{count, plural, =0 {No items} one {# item} other {# items}}"
+    const offsetMessage =
+      "{count, plural, offset:1 one {you and # other} other {you and # others}}"
+    // The exact match can also be only in the translation
+    const translatedMessage = "{count, plural, one {# item} other {# items}}"
+    const translatedWithExactMatch =
+      "{count, plural, =0 {No items} one {# item} other {# items}}"
+
+    const catalog: CatalogType = {
+      [generateMessageId(exactMatchMessage)]: {
+        message: exactMatchMessage,
+        translation: exactMatchMessage,
+      },
+      [generateMessageId(offsetMessage)]: {
+        message: offsetMessage,
+        translation: offsetMessage,
+      },
+      [generateMessageId(translatedMessage)]: {
+        message: translatedMessage,
+        translation: translatedWithExactMatch,
+      },
+    }
+
+    mockConsole((console) => {
+      const pofile = format.serialize(catalog, defaultSerializeCtx) as string
+
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("exact matches"),
+        generateMessageId(exactMatchMessage),
+      )
+      expect(pofile).not.toContain("msgid_plural")
+      expect(pofile).toContain(`msgid "${exactMatchMessage}"`)
+      expect(pofile).toContain(`msgid "${offsetMessage}"`)
+
+      const parsed = format.parse(pofile, defaultParseCtx) as CatalogType
+
+      expect(parsed[generateMessageId(exactMatchMessage)]!.translation).toBe(
+        exactMatchMessage,
+      )
+      expect(parsed[generateMessageId(offsetMessage)]!.translation).toBe(
+        offsetMessage,
+      )
+      expect(parsed[generateMessageId(translatedMessage)]!.translation).toBe(
+        translatedWithExactMatch,
+      )
+    })
+  })
+
   it("should use correct ICU plural cases for languages having an additional plural case for fractions", () => {
     // This tests the edge case described in https://github.com/lingui/js-lingui/pull/677#issuecomment-737152022
     const po = `
