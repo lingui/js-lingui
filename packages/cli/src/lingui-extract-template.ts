@@ -96,10 +96,10 @@ if (import.meta.main) {
     configPath: options.config,
   })
 
-  const result = command(config, {
+  command(config, {
     verbose: options.verbose || false,
     workersOptions: resolveWorkersOptions(options),
-  }).then(() => {
+  }).then((result) => {
     if (!result) process.exit(1)
   })
 }
