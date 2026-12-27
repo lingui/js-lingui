@@ -276,12 +276,15 @@ function createMultiCatalogExtractionResult(catalogs: Catalog[]) {
         ),
       },
       es: {
-        ...createMessage({
-          message: "Welcome to our app",
-          translation: "",
-          origin: [["src/App.tsx", 10]],
-          comments: ["js-lingui-explicit-id"],
-        }),
+        ...createMessage(
+          {
+            message: "Welcome to our app",
+            translation: "",
+            origin: [["src/App.tsx", 10]],
+            comments: ["js-lingui-explicit-id"],
+          },
+          "app.welcome",
+        ),
         ...createMessage({
           message: "Hello {name}",
           translation: "",
@@ -798,6 +801,61 @@ describe("TranslationIO Integration", () => {
 
 
       `)
+    })
+
+    it("should send each catalog's translations with its own segments", async () => {
+      const outputDir = await prepareTestDir()
+      const { testConfig, catalogs } = await makeTestConfig(outputDir, {
+        catalogs: [
+          {
+            path: path.join(outputDir, "messages", "{locale}"),
+            include: [],
+          },
+          {
+            path: path.join(outputDir, "errors", "{locale}"),
+            include: [],
+          },
+        ],
+      })
+
+      const apiCalls: StrictRequest<DefaultBodyType>[] = []
+
+      mswServer.use(
+        http.post("https://translation.io/api/v1/*", ({ request }) => {
+          apiCalls.push(request)
+
+          return HttpResponse.json({
+            errors: ["Stop after the request"],
+          })
+        }),
+      )
+
+      await init(testConfig, createMultiCatalogExtractionResult(catalogs))
+
+      const body = (await apiCalls[0]!.json()) as {
+        segments: Record<string, { source: string; target?: string }[]>
+      }
+
+      expect(
+        body.segments.fr!.map(({ source, target }) => [source, target]),
+      ).toEqual([
+        ["Welcome to our app", "Bienvenue dans notre application"],
+        ["Hello {name}", "Bonjour {name}"],
+        ["Home", "Accueil"],
+        ["About Us", "À propos"],
+        ["Error occurred", "Une erreur s'est produite"],
+        ["Not found", "Non trouvé"],
+      ])
+      expect(
+        body.segments.es!.map(({ source, target }) => [source, target]),
+      ).toEqual([
+        ["Welcome to our app", ""],
+        ["Hello {name}", ""],
+        ["Home", ""],
+        ["About Us", ""],
+        ["Error occurred", "Ocurrió un error"],
+        ["Not found", "No encontrado"],
+      ])
     })
 
     it("should handle init errors", async () => {
