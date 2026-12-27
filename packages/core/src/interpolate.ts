@@ -175,7 +175,11 @@ export function interpolate(
             ([key, value]) => {
               interpolatedFormat[key] = formatMessage(
                 value,
-                type === "plural" || type === "selectordinal",
+                type === "plural" || type === "selectordinal"
+                  ? true
+                  : // A `select` nested in a plural stays in the plural's
+                    // scope: `#` inside it still refers to the plural value.
+                    replaceOctothorpe,
               )
             },
           )
