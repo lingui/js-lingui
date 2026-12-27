@@ -29,8 +29,11 @@ import { LinguiConfigNormalized } from "@lingui/conf"
 import { PluginPass } from "@babel/core"
 
 const pluralRuleRe = /(_[\d\w]+|zero|one|two|few|many|other)/
-const jsx2icuExactChoice = (value: string) =>
-  value.replace(/_(\d+)/, "=$1").replace(/_(\w+)/, "$1")
+const jsx2icuChoice = (value: string, format: string) =>
+  // `=1` is an exact match of a plural, `select` compares with the plain key
+  format === "select"
+    ? value.replace(/^_/, "")
+    : value.replace(/_(\d+)/, "=$1").replace(/_(\w+)/, "$1")
 
 type JSXChildPath = NodePath<JSXElement["children"][number]>
 
@@ -359,7 +362,7 @@ export class MacroJSX {
         }
 
         if (pluralRuleRe.test(name)) {
-          token.options[jsx2icuExactChoice(name)] = option
+          token.options[jsx2icuChoice(name, format)] = option
         } else {
           token.options[name] = option
         }

@@ -227,11 +227,12 @@ export function tokenizeChoiceComponent(
     const attrValue = attr.value as Expression
 
     // name is either:
-    // NumericLiteral => convert to `={number}`
+    // NumericLiteral => convert to `={number}`, `select` has no exact matches
+    // and takes the number as it is
     // StringLiteral => key.value
     // Identifier => key.name
     const name = t.isNumericLiteral(key)
-      ? `=${key.value}`
+      ? `${format === "select" ? "" : "="}${key.value}`
       : (key as Identifier).name || (key as StringLiteral).value
 
     if (format !== "select" && name === "offset") {

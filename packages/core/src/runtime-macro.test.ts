@@ -404,6 +404,20 @@ describe("runtime macro", () => {
       expect(result.message).toBe(compiled.message)
     })
 
+    it("with numbers and `offset` as plain cases", () => {
+      const vars = { status: 1 }
+      const code =
+        'select({ status }, { 0: "Draft", 1: "Published", offset: "Offset", other: "Unknown" })'
+      const result = runtimeMacro(code, vars)
+      expect(result.message).toBe(
+        "{status, select, 0 {Draft} 1 {Published} offset {Offset} other {Unknown}}",
+      )
+
+      const compiled = compileTimeMacro(code, vars)
+      expect(result.id).toBe(compiled.id)
+      expect(result.message).toBe(compiled.message)
+    })
+
     it("with escaped id, comment and props options", () => {
       const vars = { kind: "id" }
       const code =

@@ -117,8 +117,11 @@ const defaultMacroNames: Record<
 const pluralRuleRe = /^(_[\d\w]+|zero|one|two|few|many|other)$/
 const choiceAttributeRe =
   /^(_[\d\w]+|zero|one|two|few|many|other|value|offset)$/
-const jsx2icuExactChoice = (value: string) =>
-  value.replace(/_(\d+)/, "=$1").replace(/_(\w+)/, "$1")
+const jsx2icuChoice = (value: string, format: string) =>
+  // `=1` is an exact match of a plural, `select` compares with the plain key
+  format === "select"
+    ? value.replace(/^_/, "")
+    : value.replace(/_(\d+)/, "=$1").replace(/_(\w+)/, "$1")
 
 const reservedAttributes = ["id", "message", "comment", "context"]
 
@@ -1089,7 +1092,7 @@ function tokenizeChoiceElement(
 
   const setOption = (name: string, value: (typeof options)[string]) => {
     if (pluralRuleRe.test(name)) {
-      options[jsx2icuExactChoice(name)] = value
+      options[jsx2icuChoice(name, format)] = value
     } else {
       options[name] = value
     }

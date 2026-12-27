@@ -89,7 +89,7 @@ export class ICUMessageFormat {
               let value = token.options[key]
               key = key.replace(escapedMetaOptionsRe, "$1")
 
-              if (key === "offset") {
+              if (key === "offset" && token.format !== "select") {
                 // offset has special syntax `offset:number`
                 return `offset:${value}`
               }

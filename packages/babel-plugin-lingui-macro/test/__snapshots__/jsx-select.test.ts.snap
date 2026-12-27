@@ -94,6 +94,36 @@ import { Trans as _Trans } from "@lingui/react";
 
 `;
 
+exports[`Numbers and \`offset\` are plain cases of Select 1`] = `
+import { Select } from "@lingui/react/macro";
+<Select
+  value={status}
+  _0="Draft"
+  _1="Published"
+  _step_2="Second step"
+  _offset="Offset"
+  other="Unknown"
+/>;
+
+↓ ↓ ↓ ↓ ↓ ↓
+
+import { Trans as _Trans } from "@lingui/react";
+<_Trans
+  {
+    /** i18n */
+    ...{
+      id: "t5xiXE",
+      message:
+        "{status, select, 0 {Draft} 1 {Published} offset {Offset} step_2 {Second step} other {Unknown}}",
+      values: {
+        status: status,
+      },
+    }
+  }
+/>;
+
+`;
+
 exports[`Select should support JSX elements in cases 1`] = `
 import { Select, Trans } from "@lingui/react/macro";
 <Select

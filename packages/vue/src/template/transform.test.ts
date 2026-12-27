@@ -280,6 +280,16 @@ describe("linguiTemplateTransform", () => {
       ).toMatchSnapshot()
     })
 
+    it("keeps numbers and `offset` as plain cases of <Select>", () => {
+      expect(
+        code(
+          `<Select :value="status" _0="Draft" :_1="'Published'" _offset="Offset" other="Unknown" />`,
+        ),
+      ).toContain(
+        "{status, select, 0 {Draft} 1 {Published} offset {Offset} other {Unknown}}",
+      )
+    })
+
     it("supports rich choice forms through named slots", () => {
       expect(
         code(`
