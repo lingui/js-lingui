@@ -34,8 +34,8 @@ describe("Check: translations", () => {
   it("Should pass when placeholders match", async () => {
     const result = await check({
       pl: `
-msgid "Hello {name}, read <0>this</0>"
-msgstr "<0>To</0> dla {name}"
+msgid "Hello {name}"
+msgstr "Czesc {name}"
 `,
     })
 
@@ -51,11 +51,18 @@ msgstr "<0>To</0> dla {name}"
     expect(result.passed).toBeFalsy()
     expect(result.findings).toEqual([
       {
-        code: "placeholder_mismatch",
+        code: "missing_placeholder",
         locale: "pl",
         catalogPath: "locales/pl/messages.po",
         message:
-          "Hello {name}: placeholders do not match the source message: unknown {imie}; missing {name}",
+          "Hello {name}: placeholder {name} is missing in the translation",
+      },
+      {
+        code: "unknown_placeholder",
+        locale: "pl",
+        catalogPath: "locales/pl/messages.po",
+        message:
+          "Hello {name}: placeholder {imie} is not in the source message",
       },
     ])
   })
@@ -89,13 +96,16 @@ msgstr "{ile, plural, other {# linii}}"
   it("Should compare an explicit id with the source locale", async () => {
     const result = await check(explicitId)
 
-    expect(result.findings).toEqual([
-      expect.objectContaining({
-        code: "placeholder_mismatch",
-        locale: "pl",
-        message: expect.stringContaining("unknown {ile}; missing {count}"),
-      }),
+    expect(result.findings.map(({ code }) => code)).toEqual([
+      "missing_placeholder",
+      "unknown_placeholder",
     ])
+  })
+
+  it("Should not check the source locale", async () => {
+    const result = await check({ en: wrongPlaceholder, pl: "" })
+
+    expect(result.passed).toBeTruthy()
   })
 
   it("Should not guess the source of an explicit id without sourceLocale", async () => {
@@ -136,7 +146,11 @@ msgstr ""
   })
 
   it("Should respect locale filter", async () => {
-    const result = await check({ pl: wrongPlaceholder }, {}, ["en"])
+    const result = await check(
+      { pl: wrongPlaceholder },
+      { locales: ["en", "pl", "de"] },
+      ["de"],
+    )
 
     expect(result.passed).toBeTruthy()
   })

@@ -3,16 +3,10 @@ import {
   compileMessageOrThrow,
 } from "@lingui/message-utils/compileMessage"
 
-/**
- * Matches the element placeholders which `<Trans>` renders: `<0>paired</0>` and `<0/>`.
- */
-const elementRegex =
-  /<([a-zA-Z0-9_](?:[\w.-]*\w)?)>|<([a-zA-Z0-9_](?:[\w.-]*\w)?)\/>/g
-
 type MessagePlaceholders = {
-  /** Every argument and element used by the message */
+  /** Every argument used by the message */
   used: Set<string>
-  /** Arguments whose value is displayed, and elements */
+  /** Arguments whose value is displayed */
   displayed: Set<string>
 }
 
@@ -25,12 +19,6 @@ function collectPlaceholders(
     if (typeof token === "string") {
       if (token === "#" && pluralArgument !== undefined) {
         placeholders.displayed.add(pluralArgument)
-      }
-
-      for (const match of token.matchAll(elementRegex)) {
-        const element = `<${match[1] ?? match[2]}>`
-        placeholders.used.add(element)
-        placeholders.displayed.add(element)
       }
       return
     }

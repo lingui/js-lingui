@@ -38,7 +38,7 @@ describe("comparePlaceholders", () => {
       "{count, plural, one {file} other {files}}",
       "berkas",
     ],
-    ["moved elements", "<0>Read</0> <1/> now", "<1/> <0>Baca</0>"],
+    ["a custom formatter", "{price, money, IDR}", "Harga {price, money}"],
     ["escaped braces", "Use '{name}'", "Pakai '{nama}'"],
   ])("Should accept %s", (_, source, translation) => {
     expect(compare(source, translation)).toEqual(same)
@@ -64,8 +64,6 @@ describe("comparePlaceholders", () => {
       [],
       ["{item}"],
     ],
-    ["Read <0>docs</0>", "Baca <1>docs</1>", ["<1>"], ["<0>"]],
-    ["Read <docs.link/>", "Baca", [], ["<docs.link>"]],
   ])("Should compare %j with %j", (source, translation, unknown, missing) => {
     expect(compare(source, translation)).toEqual({ unknown, missing })
   })

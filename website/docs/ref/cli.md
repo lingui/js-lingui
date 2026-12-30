@@ -310,11 +310,13 @@ lingui check translations
     [--verbose]
 ```
 
-Checks the translations which are present in locale catalogs. It fails when a translation:
+Checks whether the translations in locale catalogs are correct. It reports:
 
-- cannot be compiled, for example because of an unclosed brace;
-- uses a placeholder which the source message does not have, for example `{username}` instead of `{name}` or `<1>` instead of `<0>`;
-- leaves out a value or an element which the source message displays.
+- translations that are not valid ICU MessageFormat, for example because of an unclosed brace;
+- placeholders from the source message that are missing in the translation;
+- placeholders in the translation that the source message does not have.
+
+Source messages are not checked. Messages without a translation are reported by [`missing`](#missing).
 
 A `select` or `plural` argument may be left out if the source message does not display its value, because not every language needs those forms.
 

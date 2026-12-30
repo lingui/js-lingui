@@ -39,7 +39,7 @@ export type ExtractFailedFinding = CheckFindingBase & {
 }
 
 export type InvalidTranslationFinding = CheckFindingBase & {
-  code: "broken_translation" | "placeholder_mismatch"
+  code: "broken_translation" | "missing_placeholder" | "unknown_placeholder"
   locale: string
 }
 

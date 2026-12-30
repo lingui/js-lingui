@@ -46,19 +46,17 @@ function describeProblems(
     sourcePlaceholders,
     translationPlaceholders,
   )
-  const problems = [
-    unknown.length && `unknown ${unknown.join(", ")}`,
-    missing.length && `missing ${missing.join(", ")}`,
-  ].filter(Boolean)
 
-  return problems.length
-    ? [
-        {
-          code: "placeholder_mismatch",
-          message: `placeholders do not match the source message: ${problems.join("; ")}`,
-        },
-      ]
-    : []
+  return [
+    ...missing.map((name) => ({
+      code: "missing_placeholder" as const,
+      message: `placeholder ${name} is missing in the translation`,
+    })),
+    ...unknown.map((name) => ({
+      code: "unknown_placeholder" as const,
+      message: `placeholder ${name} is not in the source message`,
+    })),
+  ]
 }
 
 async function getInvalidTranslationFindings(
@@ -67,7 +65,11 @@ async function getInvalidTranslationFindings(
 ): Promise<InvalidTranslationFinding[]> {
   const { pseudoLocale, rootDir, sourceLocale } = catalog.config
 
-  if (pseudoLocale.some((item) => item.locale === locale)) {
+  // Lingui generates the source messages, so only translations are checked
+  if (
+    locale === sourceLocale ||
+    pseudoLocale.some((item) => item.locale === locale)
+  ) {
     return []
   }
 
@@ -103,12 +105,13 @@ async function getInvalidTranslationFindings(
 export const translationsCheck: CheckDefinition = {
   name: "translations",
   description:
-    "Verify that translations can be compiled and use the same placeholders as the source messages.",
+    "Verify that translations are valid and use the same placeholders as the source messages.",
   cli: {
     options: [],
     examples: [
       {
-        description: "Check for broken translations and wrong placeholders",
+        description:
+          "Check for broken translations and placeholder differences",
         command: "check translations --verbose",
       },
     ],
@@ -129,8 +132,8 @@ export const translationsCheck: CheckDefinition = {
     return finalizeCheckResult(
       "translations",
       findings,
-      "No invalid translations found.",
-      (count) => `Found ${count} invalid translation(s).`,
+      "No problems found in translations.",
+      (count) => `Found ${count} problem(s) in translations.`,
     )
   },
 }
