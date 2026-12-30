@@ -1,5 +1,6 @@
 import { missingCheck } from "./missing.js"
 import { syncCheck } from "./sync.js"
+import { translationsCheck } from "./translations.js"
 import {
   CheckCliOptionName,
   CheckDefinition,
@@ -12,6 +13,7 @@ import {
 export const checkDefinitionsByName = {
   sync: syncCheck,
   missing: missingCheck,
+  translations: translationsCheck,
 } satisfies Record<CheckName, CheckDefinition>
 
 const registeredChecks: readonly CheckDefinition[] = Object.values(

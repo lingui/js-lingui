@@ -271,7 +271,7 @@ lingui check <command>
 
 The `check` command is a namespace for validation subcommands. Running `lingui check` without a subcommand prints help and exits without running any validation.
 
-These subcommands are useful in CI when you want to fail fast on stale catalogs or missing translations but do not need compilation artifacts yet.
+These subcommands are useful in CI when you want to fail fast on stale catalogs, missing translations, or invalid translations but do not need compilation artifacts yet.
 
 #### `sync`
 
@@ -301,6 +301,26 @@ lingui check missing
 Checks whether locale catalogs have missing translations. By default, this validation uses `resolved` mode, which matches `lingui compile --strict`: translations are considered missing only if they are still missing after `fallbackLocales` are applied.
 
 Use `--mode catalog` to fail when the target locale catalog itself has missing translations before `fallbackLocales` are applied. This command performs validation without compiling catalogs.
+
+#### `translations`
+
+```shell
+lingui check translations
+    [--locale <locale, [...]>]
+    [--verbose]
+```
+
+Checks the translations which are present in locale catalogs. It fails when a translation:
+
+- cannot be compiled, for example because of an unclosed brace;
+- uses a placeholder which the source message does not have, for example `{username}` instead of `{name}` or `<1>` instead of `<0>`;
+- leaves out a value or an element which the source message displays.
+
+A `select` or `plural` argument may be left out if the source message does not display its value, because not every language needs those forms.
+
+:::note
+Catalogs do not store the source message of an [explicit ID](/guides/explicit-vs-generated-ids). For these messages, placeholders are compared with the catalog of the [`sourceLocale`](/ref/conf#sourcelocale). If `sourceLocale` is not configured, only compilation is checked.
+:::
 
 #### `sync --locale <locale, [...]>` {#check-sync-locale}
 
@@ -340,6 +360,14 @@ Print detailed findings for each failing `missing` validation.
 #### `missing --workers` {#check-missing-workers}
 
 Number of worker threads to use (default: CPU count - 1, capped at 8; on 1-2 core machines, all cores). Pass `--workers 1` to disable worker threads and run everything in a single process
+
+#### `translations --locale <locale, [...]>` {#check-translations-locale}
+
+Only check the specified locales when running `lingui check translations`.
+
+#### `translations --verbose` {#check-translations-verbose}
+
+Print detailed findings for each failing `translations` validation.
 
 ## Configuring the Source Locale
 
