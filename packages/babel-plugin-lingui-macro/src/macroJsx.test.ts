@@ -8,6 +8,7 @@ import {
 } from "@babel/core"
 import type { NodePath } from "@babel/traverse"
 import { JsxMacroName } from "./constants"
+import { ICUMessageFormat } from "./icu"
 import { makeConfig } from "@lingui/conf"
 import Module from "node:module"
 
@@ -300,6 +301,16 @@ describe("jsx macro", () => {
           ],
         },
       })
+    })
+
+    it("adds an empty ICU fallback to Select without other", () => {
+      const exp = parseExpression(
+        '<Select value={gender} _male="he" _female="she" />',
+      )
+      const tokens = createMacro().tokenizeNode(exp)
+      expect(new ICUMessageFormat().fromTokens(tokens).message).toBe(
+        "{gender, select, male {he} female {she} other {}}",
+      )
     })
 
     it("Select", () => {

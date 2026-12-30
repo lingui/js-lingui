@@ -404,6 +404,16 @@ describe("runtime macro", () => {
       expect(result.message).toBe(compiled.message)
     })
 
+    it("matches the compiled message and ID when other is omitted", () => {
+      const vars = { gender: "male" }
+      const code = 'select({ gender }, { male: "he", female: "she" })'
+      const result = runtimeMacro(code, vars)
+      expect(result.message).toBe(
+        "{gender, select, male {he} female {she} other {}}",
+      )
+      expect(result).toStrictEqual(compileTimeMacro(code, vars))
+    })
+
     it("with escaped id, comment and props options", () => {
       const vars = { kind: "id" }
       const code =

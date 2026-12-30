@@ -7,6 +7,7 @@ import {
 import type { NodePath } from "@babel/traverse"
 import { transformSync, types, type PluginItem } from "@babel/core"
 import { JsMacroName } from "./constants"
+import { ICUMessageFormat } from "./icu"
 import Module from "node:module"
 
 const require = Module.createRequire(import.meta.url)
@@ -345,6 +346,20 @@ describe("js macro", () => {
           }),
         },
       })
+    })
+
+    it("adds an empty ICU fallback to select without other", () => {
+      const exp = parseExpression(
+        'select(gender, { male: "he", female: "she" })',
+      )
+      const token = tokenizeChoiceComponent(
+        (exp as NodePath<CallExpression>).node,
+        JsMacroName.select,
+        createMacroCtx(),
+      )
+      expect(new ICUMessageFormat().fromTokens(token).message).toBe(
+        "{gender, select, male {he} female {she} other {}}",
+      )
     })
 
     it("select", () => {

@@ -33,12 +33,15 @@ type PluralChoiceProps = {
   [digit: `_${number}`]: ReactNode
 } & CommonProps
 
-type SelectChoiceProps = {
-  value: string | LabeledExpression<string | number>
-  /** Catch-all option */
-  other: ReactNode
-  [option: `_${string}`]: ReactNode
-} & CommonProps
+type SelectChoices<T extends string> = Record<`_${T}`, ReactNode>
+
+type SelectChoiceProps<T extends string> = {
+  value: T | LabeledExpression<T>
+} & CommonProps &
+  (
+    | (string extends T ? never : SelectChoices<T>)
+    | (Partial<SelectChoices<T>> & { other: ReactNode })
+  )
 
 /**
  * Trans is the basic macro for static messages,
@@ -106,7 +109,9 @@ export const SelectOrdinal: (props: PluralChoiceProps) => ReactNode
  * />
  * ```
  */
-export const Select: (props: SelectChoiceProps) => ReactNode
+export const Select: <T extends string>(
+  props: SelectChoiceProps<T>,
+) => ReactNode
 
 /**
  *

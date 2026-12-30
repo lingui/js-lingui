@@ -327,7 +327,7 @@ const message = t({
 The `select` macro is used to handle different forms of a message based on a value.
 
 ```ts
-select(value: string | number, options: Object)
+select(value: string, options: Object)
 ```
 
 It works like a switch statement - it selects one of the forms provided in the `options` object based on the `value`:
@@ -352,6 +352,22 @@ const message = i18n._(
   }
 );
 ```
+
+When `value` is a union of string literals, TypeScript checks the case names. You can omit `other` if you cover every value in the union.
+
+```ts
+import { select } from "@lingui/core/macro";
+
+type ValidationError = "missingValue" | "invalidEmail";
+declare const validationError: ValidationError;
+
+const message = select(validationError, {
+  missingValue: "This field is required",
+  invalidEmail: "Invalid email address",
+});
+```
+
+If you omit a case or `value` has type `string`, provide an `other` fallback. When you omit `other`, the Babel plugin appends an empty `other {}` case to satisfy [ICU MessageFormat](/guides/message-format).
 
 :::tip
 Use `select` inside [`t`](#t) or [`defineMessage`](#definemessage) macro if you want to add custom `id`, `context` or `comment` for translators.
@@ -866,17 +882,23 @@ import { Select } from "@lingui/react/macro";
 
 Available Props:
 
-| Prop name | Type   | Description                                            |
-| --------- | ------ | ------------------------------------------------------ |
-| `value`   | number | _(required)_ Value determines which form is output     |
-| `other`   | number | _(required)_ Default, catch-all form                   |
-| `_<case>` | string | Form for specific case                                 |
-| `id`      | string | Custom message ID                                      |
-| `comment` | string | Comment for translators                                |
-| `context` | string | Allows to extract the same messages with different IDs |
-| `render`  | func   | Custom render callback to render translation           |
+| Prop name | Type      | Description                                            |
+| --------- | --------- | ------------------------------------------------------ |
+| `value`   | string    | _(required)_ Value that selects the form to display    |
+| `other`   | ReactNode | Fallback, required unless all cases are covered        |
+| `_<case>` | ReactNode | Form for a specific case                               |
+| `id`      | string    | Custom message ID                                      |
+| `comment` | string    | Comment for translators                                |
+| `context` | string    | Allows to extract the same messages with different IDs |
+| `render`  | func      | Custom render callback to render translation           |
 
-The select cases except `other` should be prefixed with underscore: `_male` or `_female`.
+Prefix every case except `other` with an underscore. TypeScript infers the cases from `value`. If you pass a single literal, you can specify the full union explicitly.
+
+```tsx
+type Gender = "male" | "female";
+
+<Select<Gender> value="male" _male="His book" _female="Her book" />;
+```
 
 ### `useLingui`
 
