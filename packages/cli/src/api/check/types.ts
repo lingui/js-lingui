@@ -9,7 +9,7 @@ export type CheckFindingBase = {
   message: string
 }
 
-export type CheckName = "sync" | "missing"
+export type CheckName = "sync" | "missing" | "translations"
 export const checkSpecificOptions = [
   "clean",
   "overwrite",
@@ -38,8 +38,16 @@ export type ExtractFailedFinding = CheckFindingBase & {
   code: "extract_failed"
 }
 
+export type InvalidTranslationFinding = CheckFindingBase & {
+  code: "broken_translation" | "missing_placeholder" | "unknown_placeholder"
+  locale: string
+}
+
 export type CheckFinding =
-  MissingTranslationFinding | CatalogOutOfSyncFinding | ExtractFailedFinding
+  | MissingTranslationFinding
+  | CatalogOutOfSyncFinding
+  | ExtractFailedFinding
+  | InvalidTranslationFinding
 
 export type CheckResult = {
   name: CheckName

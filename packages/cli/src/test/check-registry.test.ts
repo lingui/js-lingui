@@ -24,6 +24,7 @@ describe("Check Registry", () => {
     expect(getRegisteredChecks().map((check) => check.name)).toEqual([
       "sync",
       "missing",
+      "translations",
     ])
   })
 
