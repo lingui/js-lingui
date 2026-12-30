@@ -154,11 +154,9 @@ export function selectOrdinal(
   options: ChoiceOptions,
 ): string
 
-type SelectOptions = {
-  /** Catch-all option */
-  other: string
-  [matches: string]: string
-}
+type SelectOptions<T extends string> = string extends T
+  ? Record<string, string> & { other: string }
+  : Record<T, string> | (Partial<Record<T, string>> & { other: string })
 
 /**
  * Selects a translation based on a value
@@ -178,11 +176,11 @@ type SelectOptions = {
  * ```
  *
  * @param value The key of choices to use
- * @param choices
+ * @param choices Provide every possible value or an `other` fallback.
  */
-export function select(
-  value: string | LabeledExpression<string>,
-  choices: SelectOptions,
+export function select<T extends string>(
+  value: T | LabeledExpression<T>,
+  choices: NoInfer<SelectOptions<T>>,
 ): string
 
 /**

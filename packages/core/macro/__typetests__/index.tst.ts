@@ -254,19 +254,33 @@ expect(
 //// Select
 ///////////////////
 
-const gender = "male"
+type Gender = "male" | "female"
+declare const gender: Gender
+declare const value: string
+
+expect(select(gender, { male: "he", female: "she" })).type.toBe<string>()
+expect(select({ gender }, { male: "he", female: "she" })).type.toBe<string>()
+expect(select(gender, { male: "he", other: "they" })).type.toBe<string>()
 expect(
-  select(gender, {
-    // todo: here is inconsistency between jsx macro and js.
-    //   in JSX macro you should prefix exact choices with "_"
-    //   but here is not. And it's better to use it with underscore,
-    //   because this could be statically checked by TS
-    //   type UnderscoreValue = `_${string}`;
-    male: "he",
-    female: "she",
-    other: "they",
-  }),
+  select(gender, { male: "he", female: "she", other: "they" }),
 ).type.toBe<string>()
+
+expect(select).type.not.toBeCallableWith(gender, { male: "he" })
+expect(select).type.not.toBeCallableWith({ gender }, { male: "he" })
+expect(select).type.not.toBeCallableWith(value, { male: "he" })
+expect(select).type.not.toBeCallableWith("male", { male: "he", female: "she" })
+expect(
+  select<Gender>("male", { male: "he", female: "she" }),
+).type.toBe<string>()
+expect(select).type.not.toBeCallableWith(gender, {
+  male: "he",
+  female: "she",
+  incorrect: "",
+})
+expect(select).type.not.toBeCallableWith(gender, {
+  incorrect: "",
+  other: "they",
+})
 
 // value could be strings only
 expect(select).type.not.toBeCallableWith(5, {

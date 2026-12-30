@@ -173,6 +173,9 @@ function buildChoiceMarker(
   if (offset !== undefined) {
     optionParts.unshift(offset)
   }
+  if (format === "select" && !Object.hasOwn(options, "other")) {
+    optionParts.push("other {}")
+  }
   const formattedOptions = optionParts.join(" ")
 
   const marker: MacroMarker = {

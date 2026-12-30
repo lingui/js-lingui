@@ -256,6 +256,11 @@ export function tokenizeChoiceComponent(
     }
   }
 
+  // ICU requires a fallback even when the choices are exhaustive.
+  if (format === "select") {
+    token.options.other ??= ""
+  }
+
   return token
 }
 

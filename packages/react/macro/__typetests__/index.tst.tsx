@@ -10,7 +10,9 @@ import {
 } from "@lingui/react/macro"
 import { ph } from "@lingui/core/macro"
 
-const gender = "male"
+type Gender = "male" | "female"
+declare const gender: Gender
+declare const value: string
 const user = {
   name: "John",
 }
@@ -122,11 +124,34 @@ m = (
   </Select>
 )
 
-// @ts-expect-error: Type 'number' is not assignable to type 'string | LabeledExpression<string | number>'
+// @ts-expect-error: Type 'number' is not assignable to type 'string | LabeledExpression<string>'
 m = <Select value={5} other={"string"} />
 
+// @ts-expect-error: Type 'number' is not assignable to type 'string'
+m = <Select value={{ count: 5 }} other="..." />
+
 // @ts-expect-error: Property 'other' is missing in type
-m = <Select value={"male"} />
+m = <Select value={value} _male="..." _female="..." />
+
+// @ts-expect-error: Property 'other' is missing in type
+m = <Select value={gender} />
+
+// @ts-expect-error: Property 'other' is missing in type
+m = <Select value={gender} _male="..." />
+
+// @ts-expect-error: Property 'other' is missing in type
+m = <Select value={gender} _female="..." />
+
+m = <Select value={gender} _female="..." other="..." />
+m = <Select value={gender} _male="..." _female="..." />
+
+// @ts-expect-error: Property '_incorrect' does not exist on type
+m = <Select value={gender} _incorrect="..." other="..." />
+
+// @ts-expect-error: Property '_female' does not exist on type
+m = <Select value={"male"} _male="..." _female="..." />
+
+m = <Select<Gender> value={"male"} _male="..." _female="..." />
 
 // @ts-expect-error: Property 'value' is missing in type
 m = <Select other={"male"} />
