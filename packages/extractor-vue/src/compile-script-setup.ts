@@ -13,7 +13,8 @@ export type ScriptTarget = {
    * when there is no source map, as Vue doesn't generate one for `<script setup>`
    */
   start?: SFCBlock["loc"]["start"]
-  isTs: boolean
+  /** `lang` attribute of the block, `undefined` for plain JavaScript */
+  lang?: string
 }
 
 export function compileScriptSetup(
@@ -21,22 +22,19 @@ export function compileScriptSetup(
   filename: string,
   reactivityTransform: boolean,
 ): ScriptTarget[] {
-  const isTsScript = descriptor.script?.lang === "ts"
-  const isTsScriptSetup = descriptor.scriptSetup?.lang === "ts"
-
   if (!reactivityTransform || !descriptor.scriptSetup) {
     return [
       {
         source: descriptor.script?.content ?? "",
         map: descriptor.script?.map,
         start: descriptor.script?.loc.start,
-        isTs: isTsScript,
+        lang: descriptor.script?.lang,
       },
       {
         source: descriptor.scriptSetup?.content ?? "",
         map: descriptor.scriptSetup?.map,
         start: descriptor.scriptSetup?.loc.start,
-        isTs: isTsScriptSetup,
+        lang: descriptor.scriptSetup?.lang,
       },
     ]
   }
@@ -55,7 +53,7 @@ export function compileScriptSetup(
       {
         source: compiled.content,
         map: compiled.map,
-        isTs: isTsScriptSetup,
+        lang: descriptor.scriptSetup.lang,
       },
     ]
   } catch (e) {
@@ -64,13 +62,13 @@ export function compileScriptSetup(
         source: descriptor.script?.content ?? "",
         map: descriptor.script?.map,
         start: descriptor.script?.loc.start,
-        isTs: isTsScript,
+        lang: descriptor.script?.lang,
       },
       {
         source: descriptor.scriptSetup.content,
         map: descriptor.scriptSetup.map,
         start: descriptor.scriptSetup.loc.start,
-        isTs: isTsScriptSetup,
+        lang: descriptor.scriptSetup.lang,
       },
     ]
   }

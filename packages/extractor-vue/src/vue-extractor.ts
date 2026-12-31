@@ -49,6 +49,11 @@ type OnMessageExtracted = Parameters<ExtractorType["extract"]>[2]
 
 type ExtractTarget = ScriptTarget & { isTemplate?: boolean }
 
+/**
+ * Extensions which tell the underlying extractor the syntax of a script block
+ */
+const scriptLangs = ["ts", "tsx", "jsx"]
+
 const templateScopeRe =
   /(?<![\w$.])(?:_ctx|\$setup|\$props|\$data|\$options)\./g
 
@@ -234,7 +239,7 @@ export const createVueExtractor = (
       source,
       map,
       start,
-      isTs,
+      lang,
       isTemplate,
     }: ExtractTarget) => {
       const onTargetMessageExtracted: typeof onMessageExtracted =
@@ -261,7 +266,7 @@ export const createVueExtractor = (
             }
 
       return extractor.extract(
-        filename + (isTs ? ".ts" : ""),
+        filename + (lang && scriptLangs.includes(lang) ? `.${lang}` : ""),
         source,
         isTemplate
           ? normalizeTemplatePlaceholders(onTargetMessageExtracted)
@@ -297,7 +302,7 @@ export const createVueExtractor = (
     await extractTarget({
       source: compiledTemplate.code,
       map: compiledTemplate.map,
-      isTs: isTS,
+      lang: isTS ? "ts" : undefined,
       isTemplate: true,
     })
   },
