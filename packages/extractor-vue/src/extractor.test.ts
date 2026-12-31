@@ -304,6 +304,66 @@ const s = t\`ScriptMsg\`
     ])
   })
 
+  describe.each(["tsx", "jsx"])('with <script lang="%s">', (lang) => {
+    const type = lang === "tsx" ? ": string" : ""
+
+    const extract = async (code: string, extractor = vueExtractor) => {
+      const messages: ExtractedMessage[] = []
+      await extractor.extract(
+        "test.vue",
+        code,
+        (res) => {
+          messages.push(res)
+        },
+        {
+          linguiConfig,
+        },
+      )
+
+      return normalizePath(messages).map(({ id, origin }) => ({
+        id,
+        // columns are not relevant here
+        origin: origin!.slice(0, 2),
+      }))
+    }
+
+    it("should extract messages from <script>", async () => {
+      const code = `<script lang="${lang}">
+import { i18n } from "@lingui/core"
+
+const greet = (name${type}) => <p title={name}>{i18n._("Script message")}</p>
+
+export default { render: () => greet("Joe") }
+</script>`
+
+      expect(await extract(code)).toEqual([
+        { id: "Script message", origin: ["test.vue", 4] },
+      ])
+    })
+
+    it.each([false, true])(
+      "should extract messages from <script setup> and <template> when reactivityTransform is %s",
+      async (reactivityTransform) => {
+        const code = `<script setup lang="${lang}">
+import { i18n } from "@lingui/core"
+
+const Greeting = (name${type}) => <p title={name}>{i18n._("Setup message")}</p>
+</script>
+
+<template>
+  <Greeting /> {{ i18n._("Template message") }}
+</template>`
+
+        expect(
+          await extract(code, createVueExtractor({ reactivityTransform })),
+        ).toEqual([
+          { id: "Setup message", origin: ["test.vue", 4] },
+          { id: "Template message", origin: ["test.vue", 8] },
+        ])
+      },
+    )
+  })
+
   it("should pass the compiled code to the configured extractor", async () => {
     const filePath = path.resolve(import.meta.dirname, "fixtures/test.vue")
     const code = fs.readFileSync(filePath, "utf-8")
