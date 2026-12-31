@@ -593,7 +593,7 @@ See the [Custom Extractor](/guides/custom-extractor) guide for instructions on c
 
 ## macro.corePackage
 
-Default value: `["@lingui/macro", "@lingui/core/macro"]`
+Default value: `["@lingui/core/macro"]`
 
 Allows customizing the Core Macro package name that the Lingui macro detects.
 
@@ -615,7 +615,7 @@ This setting mostly useful for external framework integrations.
 
 ## macro.jsxPackage
 
-Default value: `["@lingui/macro", "@lingui/react/macro"]`
+Default value: `["@lingui/react/macro"]`
 
 Allows customizing the JSX Macro package name that the Lingui macro detects.
 
