@@ -53,9 +53,7 @@ Path to the configuration file. If not set, the default file is loaded as descri
 lingui extract [files...]
         [--clean]
         [--overwrite]
-        [--format <format>]
         [--locale <locale, [...]>]
-        [--convert-from <format>]
         [--verbose]
         [--watch [--debounce <delay>]]
         [--workers <n>]
@@ -106,17 +104,9 @@ However, over time, some messages may be removed from the source code. You can u
 
 Update translations for [`sourceLocale`](/ref/conf#sourcelocale) from source.
 
-#### `--format <format>` {#extract-format}
-
-Extract message catalogs to the specified file format (see the [`format`](/ref/conf#format) option for more details).
-
 #### `--locale <locale, [...]>` {#extract-locale}
 
 Extract data for the specified locales only.
-
-#### `--convert-from <format>` {#extract-convert-from}
-
-Convert message catalogs from the previous format (see the [`format`](/ref/conf#format) option for more details).
 
 #### `--verbose` {#extract-verbose}
 
@@ -157,7 +147,6 @@ Print additional information.
 ```shell
 lingui compile
     [--strict]
-    [--format <format>]
     [--verbose]
     [--typescript]
     [--namespace <namespace>]
@@ -194,19 +183,11 @@ your_locale_folder/**/*.js
 
 :::
 
-#### `--overwrite` {#compile-overwrite}
-
-Overwrite source locale translations from source.
-
 #### `--strict` {#compile-strict}
 
 Fail if the compiled catalog still has missing translations after `fallbackLocales` are applied, or if message compilation produces errors.
 
 This preserves the default validation behavior used by Lingui 6. The compiled output uses the normal fallback resolution behavior regardless of strict mode, although catalogs for locales that fail strict validation may not be emitted.
-
-#### `--format <format>` {#compile-format}
-
-Format of message catalogs (see the [`format`](/ref/conf#format) option for more details).
 
 #### `--verbose` {#compile-verbose}
 
