@@ -160,6 +160,6 @@ function getMemoized<T>(getKey: () => string, construct: () => T) {
 }
 
 function cacheKey(type: string, locales: readonly string[], options?: unknown) {
-  const localeKey = locales.join("-")
+  const localeKey = JSON.stringify(locales)
   return `${type}-${localeKey}-${JSON.stringify(options)}`
 }
